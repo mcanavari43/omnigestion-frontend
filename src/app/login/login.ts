@@ -23,6 +23,7 @@ export class Login {
       next: (user) => {
         console.log('Login exitoso:', user);
         this.errorMessage = '';
+        this.router.navigate(['/products']);
       },
       error: (err) => {
         console.error('Error de login:', err);
