@@ -6,5 +6,6 @@
     <input type="password" placeholder="Contraseña" [(ngModel)]="password" />
 
     <button (click)="onLogin()">Login</button>
+    <p *ngIf="errorMessage" class="error">{{ errorMessage }}</p>
   </div>
 </div>
