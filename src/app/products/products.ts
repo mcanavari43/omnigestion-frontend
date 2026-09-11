@@ -67,6 +67,32 @@ export class Products implements OnInit {
     });
   }
 
+  productToDelete: Product | null = null;
+  deleteReason = '';
+
+  openDeleteModal(product: Product) {
+    this.productToDelete = product;
+    this.deleteReason = '';
+  }
+
+  closeDeleteModal() {
+    this.productToDelete = null;
+  }
+
+  confirmDelete() {
+    if (!this.productToDelete) return;
+
+    this.productService.delete(this.productToDelete.id, this.deleteReason).subscribe({
+      next: () => {
+        this.closeDeleteModal();
+        this.loadData();
+      },
+      error: (err) => {
+        console.error('Error al eliminar producto:', err);
+      }
+    });
+  }
+
   getStockFor(productId: number): Stock | undefined {
     return this.stockMap.get(productId);
   }

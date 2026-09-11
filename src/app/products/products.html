@@ -30,7 +30,7 @@
       </td>
       <td>
         <button>Editar</button>
-        <button>Eliminar</button>
+        <button (click)="openDeleteModal(product)">Eliminar</button>
       </td>
     </tr>
     </tbody>
@@ -58,6 +58,21 @@
       <div class="modal-actions">
         <button (click)="closeForm()">Cancelar</button>
         <button (click)="saveProduct()">Agregar producto</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" *ngIf="productToDelete">
+    <div class="modal">
+      <h3>Eliminar Producto</h3>
+      <p>{{ productToDelete?.name }}</p>
+
+      <label>Motivo</label>
+      <input type="text" [(ngModel)]="deleteReason" />
+
+      <div class="modal-actions">
+        <button (click)="closeDeleteModal()">Cancelar</button>
+        <button (click)="confirmDelete()">Eliminar Producto</button>
       </div>
     </div>
   </div>
