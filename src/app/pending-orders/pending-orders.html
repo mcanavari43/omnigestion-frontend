@@ -1,0 +1,35 @@
+<div class="pending-orders-container">
+  <h2>Pedidos Pendientes de Entrega</h2>
+
+  <table>
+    <thead>
+    <tr>
+      <th>Nombre</th>
+      <th>Cliente</th>
+      <th>Cantidad</th>
+      <th>Fecha estimada</th>
+      <th>Estado</th>
+      <th>Acciones</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr *ngFor="let order of orders">
+      <td>{{ order.productName }}</td>
+      <td>{{ order.customerName }} - {{ order.customerPhone }}</td>
+      <td>{{ order.quantity }}</td>
+      <td>{{ formatDate(order.estimatedArrivalDate) }}</td>
+      <td>
+        <span *ngIf="order.status === 'delivered'" class="status delivered">Entregado</span>
+        <span *ngIf="order.status === 'cancelled'" class="status cancelled">Cancelado</span>
+        <span *ngIf="order.status === 'pending' && isLate(order)" class="status late">Atrasado</span>
+        <span *ngIf="order.status === 'pending' && !isLate(order)" class="status ontime">En Plazo</span>
+      </td>
+      <td *ngIf="order.status === 'pending'">
+        <button (click)="markAsDelivered(order)">Entregar</button>
+        <button (click)="cancelOrder(order)">Cancelar</button>
+      </td>
+      <td *ngIf="order.status !== 'pending'"></td>
+    </tr>
+    </tbody>
+  </table>
+</div>
