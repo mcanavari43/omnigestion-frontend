@@ -29,7 +29,7 @@
         </span>
       </td>
       <td>
-        <button>Editar</button>
+        <button (click)="openEditForm(product)">Editar</button>
         <button (click)="openDeleteModal(product)">Eliminar</button>
       </td>
     </tr>
@@ -73,6 +73,29 @@
       <div class="modal-actions">
         <button (click)="closeDeleteModal()">Cancelar</button>
         <button (click)="confirmDelete()">Eliminar Producto</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" *ngIf="editing">
+    <div class="modal">
+      <h3>Editar Producto</h3>
+
+      <label>Nombre</label>
+      <input type="text" [(ngModel)]="productToEdit.name" />
+
+      <label>Descripción</label>
+      <input type="text" [(ngModel)]="productToEdit.description" />
+
+      <label>Precio de venta</label>
+      <input type="number" [(ngModel)]="productToEdit.salePrice" />
+
+      <label>Precio de costo</label>
+      <input type="number" [(ngModel)]="productToEdit.costPrice" />
+
+      <div class="modal-actions">
+        <button (click)="closeEditForm()">Cancelar</button>
+        <button (click)="updateProduct()">Guardar cambios</button>
       </div>
     </div>
   </div>

@@ -93,6 +93,32 @@ export class Products implements OnInit {
     });
   }
 
+  productToEdit: Partial<Product> = {};
+  editing = false;
+
+  openEditForm(product: Product) {
+    this.productToEdit = { ...product };
+    this.editing = true;
+  }
+
+  closeEditForm() {
+    this.editing = false;
+  }
+
+  updateProduct() {
+    if (!this.productToEdit.id) return;
+
+    this.productService.update(this.productToEdit.id, this.productToEdit).subscribe({
+      next: () => {
+        this.closeEditForm();
+        this.loadData();
+      },
+      error: (err) => {
+        console.error('Error al actualizar producto:', err);
+      }
+    });
+  }
+
   getStockFor(productId: number): Stock | undefined {
     return this.stockMap.get(productId);
   }
