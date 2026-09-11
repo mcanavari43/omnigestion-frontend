@@ -1,0 +1,57 @@
+import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
+
+export interface SaleItem {
+  productId: number;
+  quantity: number;
+  unitPrice?: number;
+  customerName?: string;
+  customerPhone?: string;
+  estimatedArrivalDate?: string;
+}
+
+export interface Sale {
+  id: number;
+  total: number;
+  status: string;
+  items: SaleItem[];
+}
+
+export interface PendingOrder {
+  id: number;
+  productId: number;
+  productName: string;
+  quantity: number;
+  customerName: string;
+  customerPhone: string;
+  estimatedArrivalDate: string;
+  status: string;
+}
+
+@Injectable({
+  providedIn: 'root'
+})
+export class SaleService {
+
+  private apiUrl = 'http://localhost:8080/api/sales';
+
+  constructor(private http: HttpClient) { }
+
+  createSale(items: SaleItem[]): Observable<Sale> {
+    return this.http.post<Sale>(this.apiUrl, { items });
+  }
+
+  getPendingOrders(): Observable<PendingOrder[]> {
+    return this.http.get<PendingOrder[]>(`${this.apiUrl}/pending-orders`);
+  }
+
+  markAsDelivered(id: number): Observable<void> {
+    return this.http.post<void>(`${this.apiUrl}/pending-orders/${id}/deliver`, {});
+  }
+
+  cancelPendingOrder(id: number): Observable<void> {
+    return this.http.post<void>(`${this.apiUrl}/pending-orders/${id}/cancel`, {});
+  }
+
+}
