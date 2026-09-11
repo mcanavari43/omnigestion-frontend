@@ -1,1 +1,30 @@
-<p>products works!</p>
+<div class="products-container">
+  <h2>Productos</h2>
+
+  <table>
+    <thead>
+    <tr>
+      <th>Imagen</th>
+      <th>Nombre</th>
+      <th>Código</th>
+      <th>Precio</th>
+      <th>Acciones</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr *ngFor="let product of products">
+      <td>
+        <img *ngIf="product.image" [src]="'http://localhost:8080/uploads/products/' + product.image" width="32" />
+        <div *ngIf="!product.image" class="placeholder-img"></div>
+      </td>
+      <td>{{ product.name }}</td>
+      <td>{{ product.externalCode }}</td>
+      <td>${{ product.salePrice }}</td>
+      <td>
+        <button>Editar</button>
+        <button>Eliminar</button>
+      </td>
+    </tr>
+    </tbody>
+  </table>
+</div>
