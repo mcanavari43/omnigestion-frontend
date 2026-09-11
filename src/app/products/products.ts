@@ -1,6 +1,7 @@
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ProductService, Product } from '../core/product';
+import { StockService, Stock } from '../core/stock';
 
 @Component({
   selector: 'app-products',
@@ -11,26 +12,44 @@ import { ProductService, Product } from '../core/product';
 export class Products implements OnInit {
 
   products: Product[] = [];
+  stockMap: Map<number, Stock> = new Map();
 
   constructor(
     private productService: ProductService,
+    private stockService: StockService,
     private cdr: ChangeDetectorRef
   ) { }
 
   ngOnInit() {
-    this.loadProducts();
+    this.loadData();
   }
 
-  loadProducts() {
+  loadData() {
     this.productService.getAll().subscribe({
-      next: (data) => {
-        this.products = data;
-        this.cdr.detectChanges();
+      next: (products) => {
+        this.products = products;
+
+        this.stockService.getAll().subscribe({
+          next: (stockList) => {
+            stockList.forEach(s => this.stockMap.set(s.productId, s));
+            this.cdr.detectChanges();
+          }
+        });
       },
       error: (err) => {
         console.error('Error al cargar productos:', err);
       }
     });
+  }
+
+  getStockFor(productId: number): Stock | undefined {
+    return this.stockMap.get(productId);
+  }
+
+  getStockStatus(stock: Stock | undefined): string {
+    if (!stock) return 'unknown';
+    if (stock.currentQuantity <= stock.minimumQuantity) return 'low';
+    return 'ok';
   }
 
 }
