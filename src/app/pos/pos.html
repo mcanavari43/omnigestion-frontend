@@ -22,4 +22,28 @@
       <p>${{ product.salePrice }}</p>
     </div>
   </div>
+
+  <div class="modal-overlay" *ngIf="showPendingOrderForm">
+    <div class="modal">
+      <h3>Venta bajo pedido</h3>
+      <p>Producto: {{ pendingItem?.product?.name }}</p>
+
+      <label>Cantidad</label>
+      <input type="number" [(ngModel)]="pendingItem!.quantity" />
+
+      <label>Nombre y apellido</label>
+      <input type="text" [(ngModel)]="customerName" />
+
+      <label>Teléfono</label>
+      <input type="text" [(ngModel)]="customerPhone" />
+
+      <label>Fecha estimada de entrega</label>
+      <input type="date" [(ngModel)]="estimatedArrivalDate" />
+
+      <div class="modal-actions">
+        <button (click)="showPendingOrderForm = false">Cancelar</button>
+        <button (click)="confirmPendingOrder()">Confirmar pedido</button>
+      </div>
+    </div>
+  </div>
 </div>

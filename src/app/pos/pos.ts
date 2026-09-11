@@ -1,7 +1,9 @@
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { ProductService, Product } from '../core/product';
 import { SaleService, SaleItem } from '../core/sale';
+import { StockService, Stock } from '../core/stock';
 
 interface CartItem {
   product: Product;
@@ -10,7 +12,7 @@ interface CartItem {
 
 @Component({
   selector: 'app-pos',
-  imports: [CommonModule],
+  imports: [CommonModule, FormsModule],
   templateUrl: './pos.html',
   styleUrl: './pos.scss'
 })
@@ -18,10 +20,18 @@ export class Pos implements OnInit {
 
   products: Product[] = [];
   cart: CartItem[] = [];
+  stockMap: Map<number, Stock> = new Map();
+
+  showPendingOrderForm = false;
+  pendingItem: CartItem | null = null;
+  customerName = '';
+  customerPhone = '';
+  estimatedArrivalDate = '';
 
   constructor(
     private productService: ProductService,
     private saleService: SaleService,
+    private stockService: StockService,
     private cdr: ChangeDetectorRef
   ) { }
 
@@ -33,9 +43,19 @@ export class Pos implements OnInit {
     this.productService.getAll().subscribe({
       next: (data) => {
         this.products = data;
-        this.cdr.detectChanges();
+        this.stockService.getAll().subscribe({
+          next: (stockList) => {
+            stockList.forEach(s => this.stockMap.set(s.productId, s));
+            this.cdr.detectChanges();
+          }
+        });
       }
     });
+  }
+
+  hasStock(productId: number, quantity: number): boolean {
+    const stock = this.stockMap.get(productId);
+    return stock ? stock.currentQuantity >= quantity : false;
   }
 
   addToCart(product: Product) {
@@ -56,19 +76,55 @@ export class Pos implements OnInit {
   }
 
   confirmSale() {
-    const items: SaleItem[] = this.cart.map(item => ({
+    const itemWithoutStock = this.cart.find(item => !this.hasStock(item.product.id, item.quantity));
+
+    if (itemWithoutStock) {
+      this.pendingItem = itemWithoutStock;
+      this.showPendingOrderForm = true;
+      return;
+    }
+
+    this.submitSale(this.cart);
+  }
+
+  confirmPendingOrder() {
+    if (!this.pendingItem) return;
+
+    const item: SaleItem = {
+      productId: this.pendingItem.product.id,
+      quantity: this.pendingItem.quantity,
+      customerName: this.customerName,
+      customerPhone: this.customerPhone,
+      estimatedArrivalDate: this.estimatedArrivalDate
+    };
+
+    this.saleService.createSale([item]).subscribe({
+      next: () => {
+        this.cart = this.cart.filter(i => i.product.id !== this.pendingItem?.product.id);
+        this.showPendingOrderForm = false;
+        this.pendingItem = null;
+        this.customerName = '';
+        this.customerPhone = '';
+        this.estimatedArrivalDate = '';
+
+        if (this.cart.length > 0) {
+          this.submitSale(this.cart);
+        }
+      }
+    });
+  }
+
+  private submitSale(items: CartItem[]) {
+    const saleItems: SaleItem[] = items.map(item => ({
       productId: item.product.id,
       quantity: item.quantity
     }));
 
-    this.saleService.createSale(items).subscribe({
-      next: (sale) => {
-        console.log('Venta creada:', sale);
+    this.saleService.createSale(saleItems).subscribe({
+      next: () => {
         this.cart = [];
       },
-      error: (err) => {
-        console.error('Error al crear venta:', err);
-      }
+      error: (err) => console.error('Error al crear venta:', err)
     });
   }
 
