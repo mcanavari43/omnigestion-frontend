@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { Observable, tap } from 'rxjs';
 
 export interface User {
   id: number;
@@ -16,11 +16,33 @@ export interface User {
 export class Auth {
 
   private apiUrl = 'http://localhost:8080/api/users';
+  currentUser: User | null = null;
 
   constructor(private http: HttpClient) { }
 
   login(username: string, password: string): Observable<User> {
-    return this.http.post<User>(`${this.apiUrl}/login`, { username, password });
+    return this.http.post<User>(`${this.apiUrl}/login`, { username, password }).pipe(
+      tap(user => {
+        this.currentUser = user;
+        localStorage.setItem('currentUser', JSON.stringify(user));
+      })
+    );
+  }
+
+  loadUserFromStorage() {
+    const stored = localStorage.getItem('currentUser');
+    if (stored) {
+      this.currentUser = JSON.parse(stored);
+    }
+  }
+
+  logout() {
+    this.currentUser = null;
+    localStorage.removeItem('currentUser');
+  }
+
+  isOwner(): boolean {
+    return this.currentUser?.role === 'owner';
   }
 
 }

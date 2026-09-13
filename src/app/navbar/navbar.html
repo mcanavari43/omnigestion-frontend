@@ -1,0 +1,16 @@
+<nav class="navbar">
+  <span class="brand">OmniGestion Edge</span>
+
+  <div class="nav-links">
+    <a routerLink="/products">Productos</a>
+    <a routerLink="/pos">POS</a>
+    <a routerLink="/pending-orders">Pedidos pendientes</a>
+    <a *ngIf="auth.isOwner()" routerLink="/expenses">Gastos</a>
+    <a *ngIf="auth.isOwner()" routerLink="/users">Usuarios</a>
+  </div>
+
+  <div class="nav-user">
+    <span>{{ auth.currentUser?.name }}</span>
+    <button (click)="logout()">Salir</button>
+  </div>
+</nav>
