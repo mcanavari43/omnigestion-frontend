@@ -1,0 +1,50 @@
+import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
+
+export interface Expense {
+  id: number;
+  receiptImage: string;
+  amount: number;
+  date: string;
+  category: string;
+}
+
+@Injectable({
+  providedIn: 'root'
+})
+export class ExpenseService {
+
+  private apiUrl = 'http://localhost:8080/api/expenses';
+
+  constructor(private http: HttpClient) { }
+
+  getAll(category?: string, fromDate?: string, toDate?: string): Observable<Expense[]> {
+    let params = '';
+    if (category) params += `category=${category}&`;
+    if (fromDate) params += `fromDate=${fromDate}&`;
+    if (toDate) params += `toDate=${toDate}&`;
+    return this.http.get<Expense[]>(`${this.apiUrl}?${params}`);
+  }
+
+  create(expense: Partial<Expense>): Observable<Expense> {
+    return this.http.post<Expense>(this.apiUrl, expense);
+  }
+
+  update(id: number, expense: Partial<Expense>): Observable<Expense> {
+    return this.http.put<Expense>(`${this.apiUrl}/${id}`, expense);
+  }
+
+  delete(id: number, reason: string): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/${id}?reason=${encodeURIComponent(reason)}`);
+  }
+
+  getSummary(): Observable<{ [category: string]: number }> {
+    return this.http.get<{ [category: string]: number }>(`${this.apiUrl}/summary`);
+  }
+
+  suggestCategories(query: string): Observable<string[]> {
+    return this.http.get<string[]>(`${this.apiUrl}/categories/suggest?q=${query}`);
+  }
+
+}

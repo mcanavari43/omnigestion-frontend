@@ -1,1 +1,62 @@
-<p>expenses works!</p>
+<div class="expenses-container">
+  <h2>Gastos del negocio</h2>
+
+  <button (click)="openForm()">+Nuevo gasto</button>
+
+  <table>
+    <thead>
+    <tr>
+      <th>Categoría</th>
+      <th>Monto</th>
+      <th>Fecha</th>
+      <th>Acciones</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr *ngFor="let expense of expenses">
+      <td>{{ expense.category }}</td>
+      <td>${{ expense.amount }}</td>
+      <td>{{ expense.date }}</td>
+      <td>
+        <button (click)="openDeleteModal(expense)">Eliminar</button>
+      </td>
+    </tr>
+    </tbody>
+  </table>
+
+  <div class="modal-overlay" *ngIf="showForm">
+    <div class="modal">
+      <h3>Nuevo Gasto</h3>
+
+      <label>Monto</label>
+      <input type="number" [(ngModel)]="newExpense.amount" />
+
+      <label>Fecha</label>
+      <input type="date" [(ngModel)]="newExpense.date" />
+
+      <label>Categoría</label>
+      <input type="text" [(ngModel)]="newExpense.category" />
+
+      <div class="modal-actions">
+        <button (click)="closeForm()">Cancelar</button>
+        <button (click)="saveExpense()">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" *ngIf="expenseToDelete">
+    <div class="modal">
+      <h3>Eliminar Gasto</h3>
+      <p>{{ expenseToDelete?.category }} — ${{ expenseToDelete?.amount }}</p>
+
+      <label>Motivo</label>
+      <input type="text" [(ngModel)]="deleteReason" />
+
+      <div class="modal-actions">
+        <button (click)="closeDeleteModal()">Cancelar</button>
+        <button (click)="confirmDelete()">Eliminar</button>
+      </div>
+    </div>
+  </div>
+
+</div>
