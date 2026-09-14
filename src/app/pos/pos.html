@@ -33,15 +33,19 @@
     <button class="confirm-btn" (click)="confirmSale()" [disabled]="cart.length === 0">Confirmar venta</button>
   </div>
 
-  <div class="product-grid">
-    <div *ngFor="let product of products" class="product-tile"  [ngClass]="getStockStatus(product.id)" (click)="addToCart(product)">
-      <div class="product-image">
-        <img *ngIf="product.image" [src]="'http://localhost:8080/uploads/products/' + product.image" />
-        <div *ngIf="!product.image" class="placeholder-img"></div>
+  <div class="product-grid-container">
+    <input type="text" class="search-box" placeholder="Buscar producto..." [(ngModel)]="searchTerm" />
+
+    <div class="product-grid">
+      <div *ngFor="let product of filteredProducts" class="product-tile" [ngClass]="getStockStatus(product.id)" (click)="addToCart(product)">
+        <div class="product-image">
+          <img *ngIf="product.image" [src]="'http://localhost:8080/uploads/products/' + product.image" />
+          <div *ngIf="!product.image" class="placeholder-img"></div>
+        </div>
+        <p class="product-name">{{ product.name }}</p>
+        <p class="product-price">${{ product.salePrice }}</p>
+        <p class="product-stock" [ngClass]="getStockStatus(product.id)">Stock: {{ getStockQuantity(product.id) }}</p>
       </div>
-      <p class="product-name">{{ product.name }}</p>
-      <p class="product-price">${{ product.salePrice }}</p>
-      <p class="product-stock" [ngClass]="getStockStatus(product.id)">Stock: {{ getStockQuantity(product.id) }}</p>
     </div>
   </div>
 

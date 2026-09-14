@@ -1,2 +1,5 @@
 <app-navbar *ngIf="auth.currentUser"></app-navbar>
 <router-outlet />
+<footer class="app-footer" *ngIf="auth.currentUser">
+  © {{ currentYear }} OmniGestion Edge — Todos los derechos reservados
+</footer>

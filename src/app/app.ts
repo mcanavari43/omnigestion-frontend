@@ -11,6 +11,9 @@ import { Auth } from './core/auth';
   styleUrl: './app.scss'
 })
 export class App {
+
+  currentYear = new Date().getFullYear();
+
   constructor(public auth: Auth) {
     this.auth.loadUserFromStorage();
   }

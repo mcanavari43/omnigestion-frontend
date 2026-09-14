@@ -28,6 +28,7 @@ export class Pos implements OnInit {
   customerPhone = '';
   estimatedArrivalDate = '';
   paymentMethod = 'cash';
+  searchTerm = '';
 
   constructor(
     private productService: ProductService,
@@ -38,6 +39,12 @@ export class Pos implements OnInit {
 
   ngOnInit() {
     this.loadProducts();
+  }
+
+  get filteredProducts(): Product[] {
+    if (!this.searchTerm.trim()) return this.products;
+    const term = this.searchTerm.toLowerCase();
+    return this.products.filter(p => p.name.toLowerCase().includes(term) || (p.externalCode && p.externalCode.toLowerCase().includes(term)));
   }
 
   loadProducts() {
