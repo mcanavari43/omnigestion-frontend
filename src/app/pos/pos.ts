@@ -54,6 +54,16 @@ export class Pos implements OnInit {
     });
   }
 
+  getStockQuantity(productId: number): number {
+    return this.stockMap.get(productId)?.currentQuantity ?? 0;
+  }
+
+  getStockStatus(productId: number): string {
+    const stock = this.stockMap.get(productId);
+    if (!stock) return 'unknown';
+    return stock.currentQuantity <= stock.minimumQuantity ? 'low' : 'ok';
+  }
+
   hasStock(productId: number, quantity: number): boolean {
     const stock = this.stockMap.get(productId);
     return stock ? stock.currentQuantity >= quantity : false;
