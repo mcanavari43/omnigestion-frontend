@@ -141,6 +141,8 @@ export class Pos implements OnInit {
     this.saleService.createSale(saleItems, this.paymentMethod).subscribe({
       next: () => {
         this.cart = [];
+        this.loadProducts();
+        this.cdr.detectChanges();
       },
       error: (err) => console.error('Error al crear venta:', err)
     });
