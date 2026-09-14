@@ -9,6 +9,7 @@ export interface SaleItem {
   customerName?: string;
   customerPhone?: string;
   estimatedArrivalDate?: string;
+  splitSale?: boolean;
 }
 
 export interface Sale {

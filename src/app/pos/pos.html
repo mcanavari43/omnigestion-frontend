@@ -72,4 +72,15 @@
       </div>
     </div>
   </div>
+  <div class="modal-overlay" *ngIf="showSplitChoice">
+    <div class="modal">
+      <h3>Stock insuficiente</h3>
+      <p>{{ pendingItem?.product?.name }} — Pediste {{ pendingItem?.quantity }}, hay {{ pendingItem ? getStockQuantity(pendingItem.product.id) : 0 }} disponibles</p>
+
+      <div class="modal-actions">
+        <button (click)="chooseSplit(true)">Vender lo disponible + pedido por el resto</button>
+        <button (click)="chooseSplit(false)">Todo el pedido va bajo pedido</button>
+      </div>
+    </div>
+  </div>
 </div>

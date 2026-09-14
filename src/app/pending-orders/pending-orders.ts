@@ -38,13 +38,19 @@ export class PendingOrders implements OnInit {
 
   markAsDelivered(order: PendingOrder) {
     this.saleService.markAsDelivered(order.id).subscribe({
-      next: () => this.loadOrders()
+      next: () => {
+        this.loadOrders();
+        this.cdr.detectChanges();
+      }
     });
   }
 
   cancelOrder(order: PendingOrder) {
     this.saleService.cancelPendingOrder(order.id).subscribe({
-      next: () => this.loadOrders()
+      next: () => {
+        this.loadOrders();
+        this.cdr.detectChanges();
+      }
     });
   }
 

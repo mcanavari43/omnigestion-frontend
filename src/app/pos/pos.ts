@@ -29,6 +29,8 @@ export class Pos implements OnInit {
   estimatedArrivalDate = '';
   paymentMethod = 'cash';
   searchTerm = '';
+  showSplitChoice = false;
+  splitSale = true;
 
   constructor(
     private productService: ProductService,
@@ -98,25 +100,41 @@ export class Pos implements OnInit {
 
     if (itemWithoutStock) {
       this.pendingItem = itemWithoutStock;
-      this.showPendingOrderForm = true;
+      this.showSplitChoice = true;
       return;
     }
 
     this.submitSale(this.cart);
   }
 
+  chooseSplit(split: boolean) {
+    this.showSplitChoice = false;
+    this.splitSale = split;
+
+    if (split && this.pendingItem) {
+      const available = this.getStockQuantity(this.pendingItem.product.id);
+      const pendingQty = this.pendingItem.quantity - available;
+      this.pendingItem = { ...this.pendingItem, quantity: pendingQty };
+    }
+
+    this.showPendingOrderForm = true;
+  }
+
   confirmPendingOrder() {
     if (!this.pendingItem) return;
+
+    const availableQty = this.stockMap.get(this.pendingItem.product.id)?.currentQuantity ?? 0;
 
     const item: SaleItem = {
       productId: this.pendingItem.product.id,
       quantity: this.pendingItem.quantity,
       customerName: this.customerName,
       customerPhone: this.customerPhone,
-      estimatedArrivalDate: this.estimatedArrivalDate
+      estimatedArrivalDate: this.estimatedArrivalDate,
+      splitSale: this.splitSale
     };
 
-    this.saleService.createSale([item]).subscribe({
+    this.saleService.createSale([item], this.paymentMethod).subscribe({
       next: () => {
         this.cart = this.cart.filter(i => i.product.id !== this.pendingItem?.product.id);
         this.showPendingOrderForm = false;
@@ -124,6 +142,8 @@ export class Pos implements OnInit {
         this.customerName = '';
         this.customerPhone = '';
         this.estimatedArrivalDate = '';
+        this.loadProducts();
+        this.cdr.detectChanges();
 
         if (this.cart.length > 0) {
           this.submitSale(this.cart);
