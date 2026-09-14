@@ -38,8 +38,8 @@ export class SaleService {
 
   constructor(private http: HttpClient) { }
 
-  createSale(items: SaleItem[]): Observable<Sale> {
-    return this.http.post<Sale>(this.apiUrl, { items });
+  createSale(items: SaleItem[], paymentMethod: string = "cash"): Observable<Sale> {
+    return this.http.post<Sale>(this.apiUrl, { items, paymentMethod });
   }
 
   getPendingOrders(): Observable<PendingOrder[]> {

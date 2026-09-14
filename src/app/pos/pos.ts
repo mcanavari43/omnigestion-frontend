@@ -27,6 +27,7 @@ export class Pos implements OnInit {
   customerName = '';
   customerPhone = '';
   estimatedArrivalDate = '';
+  paymentMethod = 'cash';
 
   constructor(
     private productService: ProductService,
@@ -120,7 +121,7 @@ export class Pos implements OnInit {
       quantity: item.quantity
     }));
 
-    this.saleService.createSale(saleItems).subscribe({
+    this.saleService.createSale(saleItems, this.paymentMethod).subscribe({
       next: () => {
         this.cart = [];
       },

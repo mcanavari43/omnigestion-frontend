@@ -29,6 +29,7 @@
         </span>
       </td>
       <td>
+        <button (click)="openAdjustModal(product)">Ajustar Stock</button>
         <button (click)="openEditForm(product)">Editar</button>
         <button (click)="openDeleteModal(product)">Eliminar</button>
       </td>
@@ -54,6 +55,9 @@
 
       <label>Precio de costo</label>
       <input type="number" [(ngModel)]="newProduct.costPrice" />
+
+      <label>Imagen</label>
+      <input type="file" accept="image/*" (change)="onFileSelected($event)" />
 
       <div class="modal-actions">
         <button (click)="closeForm()">Cancelar</button>
@@ -84,6 +88,9 @@
       <label>Nombre</label>
       <input type="text" [(ngModel)]="productToEdit.name" />
 
+      <label>Código externo</label>
+      <input type="text" [(ngModel)]="productToEdit.externalCode" />
+
       <label>Descripción</label>
       <input type="text" [(ngModel)]="productToEdit.description" />
 
@@ -93,9 +100,36 @@
       <label>Precio de costo</label>
       <input type="number" [(ngModel)]="productToEdit.costPrice" />
 
+      <label>Imagen</label>
+      <img *ngIf="productToEdit.image" [src]="'http://localhost:8080/uploads/products/' + productToEdit.image" width="48" />
+      <input type="file" accept="image/*" (change)="onEditFileSelected($event)" />
+
       <div class="modal-actions">
         <button (click)="closeEditForm()">Cancelar</button>
         <button (click)="updateProduct()">Guardar cambios</button>
+      </div>
+    </div>
+  </div>
+  <div class="modal-overlay" *ngIf="stockToAdjust">
+    <div class="modal">
+      <h3>Ajustar Stock</h3>
+      <p>{{ stockToAdjust?.name }}</p>
+
+      <label>Tipo de movimiento</label>
+      <select [(ngModel)]="adjustType">
+        <option value="in">Ingreso</option>
+        <option value="out">Egreso</option>
+      </select>
+
+      <label>Cantidad</label>
+      <input type="number" [(ngModel)]="adjustQuantity" />
+
+      <label>Motivo</label>
+      <input type="text" [(ngModel)]="adjustReason" />
+
+      <div class="modal-actions">
+        <button (click)="closeAdjustModal()">Cancelar</button>
+        <button (click)="confirmAdjust()">Confirmar ajuste</button>
       </div>
     </div>
   </div>

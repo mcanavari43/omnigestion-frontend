@@ -1,0 +1,237 @@
+warning: in the working copy of 'src/app/core/product.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/app/products/products.html', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/app/products/products.ts', LF will be replaced by CRLF the next time Git touches it
+[1mdiff --git a/src/app/app.scss b/src/app/app.scss[m
+[1mindex e69de29..3d856ad 100644[m
+[1m--- a/src/app/app.scss[m
+[1m+++ b/src/app/app.scss[m
+[36m@@ -0,0 +1,4 @@[m
+[32m+[m[32m:host {[m
+[32m+[m[32m  display: block;[m
+[32m+[m[32m  min-height: 100vh;[m
+[32m+[m[32m}[m
+[1mdiff --git a/src/app/core/product.ts b/src/app/core/product.ts[m
+[1mindex 3d34c39..51e72bf 100644[m
+[1m--- a/src/app/core/product.ts[m
+[1m+++ b/src/app/core/product.ts[m
+[36m@@ -35,6 +35,12 @@[m [mexport class ProductService {[m
+     return this.http.put<Product>(`${this.apiUrl}/${id}`, product);[m
+   }[m
+ [m
+[32m+[m[32m  uploadImage(id: number, file: File): Observable<Product> {[m
+[32m+[m[32m    const formData = new FormData();[m
+[32m+[m[32m    formData.append('file', file);[m
+[32m+[m[32m    return this.http.post<Product>(`${this.apiUrl}/${id}/image`, formData);[m
+[32m+[m[32m  }[m
+[32m+[m
+   delete(id: number, reason: string): Observable<void> {[m
+     return this.http.delete<void>(`${this.apiUrl}/${id}?reason=${encodeURIComponent(reason)}`);[m
+   }[m
+[1mdiff --git a/src/app/pos/pos.scss b/src/app/pos/pos.scss[m
+[1mindex 53565c3..6c21008 100644[m
+[1m--- a/src/app/pos/pos.scss[m
+[1m+++ b/src/app/pos/pos.scss[m
+[36m@@ -86,14 +86,6 @@[m
+   }[m
+ }[m
+ [m
+[31m-.placeholder-img {[m
+[31m-  width: 32px;[m
+[31m-  height: 32px;[m
+[31m-  background-color: #333;[m
+[31m-  border-radius: 4px;[m
+[31m-  margin: 0 auto;[m
+[31m-}[m
+[31m-[m
+ .modal-overlay {[m
+   position: fixed;[m
+   top: 0;[m
+[1mdiff --git a/src/app/products/products.html b/src/app/products/products.html[m
+[1mindex 1a6f87d..d959691 100644[m
+[1m--- a/src/app/products/products.html[m
+[1m+++ b/src/app/products/products.html[m
+[36m@@ -55,6 +55,9 @@[m
+       <label>Precio de costo</label>[m
+       <input type="number" [(ngModel)]="newProduct.costPrice" />[m
+ [m
+[32m+[m[32m      <label>Imagen</label>[m
+[32m+[m[32m      <input type="file" accept="image/*" (change)="onFileSelected($event)" />[m
+[32m+[m
+       <div class="modal-actions">[m
+         <button (click)="closeForm()">Cancelar</button>[m
+         <button (click)="saveProduct()">Agregar producto</button>[m
+[36m@@ -93,6 +96,10 @@[m
+       <label>Precio de costo</label>[m
+       <input type="number" [(ngModel)]="productToEdit.costPrice" />[m
+ [m
+[32m+[m[32m      <label>Imagen</label>[m
+[32m+[m[32m      <img *ngIf="productToEdit.image" [src]="'http://localhost:8080/uploads/products/' + productToEdit.image" width="48" />[m
+[32m+[m[32m      <input type="file" accept="image/*" (change)="onEditFileSelected($event)" />[m
+[32m+[m
+       <div class="modal-actions">[m
+         <button (click)="closeEditForm()">Cancelar</button>[m
+         <button (click)="updateProduct()">Guardar cambios</button>[m
+[1mdiff --git a/src/app/products/products.scss b/src/app/products/products.scss[m
+[1mindex 39563a9..22182b7 100644[m
+[1m--- a/src/app/products/products.scss[m
+[1m+++ b/src/app/products/products.scss[m
+[36m@@ -90,6 +90,13 @@[m [mtable {[m
+   border-collapse: collapse;[m
+   background: white;[m
+ [m
+[32m+[m[32m  th:nth-child(1), td:nth-child(1) { width: 8%; }[m
+[32m+[m[32m  th:nth-child(2), td:nth-child(2) { width: 32%; }[m
+[32m+[m[32m  th:nth-child(3), td:nth-child(3) { width: 14%; }[m
+[32m+[m[32m  th:nth-child(4), td:nth-child(4) { width: 12%; }[m
+[32m+[m[32m  th:nth-child(5), td:nth-child(5) { width: 12%; }[m
+[32m+[m[32m  th:nth-child(6), td:nth-child(6) { width: 22%; }[m
+[32m+[m
+   thead {[m
+     background-color: #2e3192;[m
+     color: white;[m
+[36m@@ -114,13 +121,6 @@[m [mtable {[m
+   }[m
+ }[m
+ [m
+[31m-.placeholder-img {[m
+[31m-  width: 32px;[m
+[31m-  height: 32px;[m
+[31m-  background-color: #333;[m
+[31m-  border-radius: 4px;[m
+[31m-}[m
+[31m-[m
+ .stock-badge {[m
+   font-weight: bold;[m
+   padding: 2px 8px;[m
+[1mdiff --git a/src/app/products/products.ts b/src/app/products/products.ts[m
+[1mindex e74548b..b7abd0c 100644[m
+[1m--- a/src/app/products/products.ts[m
+[1m+++ b/src/app/products/products.ts[m
+[36m@@ -45,21 +45,42 @@[m [mexport class Products implements OnInit {[m
+ [m
+   showForm = false;[m
+   newProduct: Partial<Product> = {};[m
+[32m+[m[32m  selectedFile: File | null = null;[m
+ [m
+   openForm() {[m
+     this.showForm = true;[m
+     this.newProduct = {};[m
+[32m+[m[32m    this.selectedFile = null;[m
+   }[m
+ [m
+   closeForm() {[m
+     this.showForm = false;[m
+   }[m
+ [m
+[32m+[m[32m  onFileSelected(event: Event) {[m
+[32m+[m[32m    const input = event.target as HTMLInputElement;[m
+[32m+[m[32m    this.selectedFile = input.files?.[0] ?? null;[m
+[32m+[m[32m  }[m
+[32m+[m
+   saveProduct() {[m
+     this.productService.create(this.newProduct).subscribe({[m
+[31m-      next: () => {[m
+[31m-        this.closeForm();[m
+[31m-        this.loadData();[m
+[32m+[m[32m      next: (created) => {[m
+[32m+[m[32m        if (this.selectedFile) {[m
+[32m+[m[32m          this.productService.uploadImage(created.id, this.selectedFile).subscribe({[m
+[32m+[m[32m            next: () => {[m
+[32m+[m[32m              this.closeForm();[m
+[32m+[m[32m              this.loadData();[m
+[32m+[m[32m            },[m
+[32m+[m[32m            error: (err) => {[m
+[32m+[m[32m              console.error('Error al subir la imagen:', err);[m
+[32m+[m[32m              this.closeForm();[m
+[32m+[m[32m              this.loadData();[m
+[32m+[m[32m            }[m
+[32m+[m[32m          });[m
+[32m+[m[32m        } else {[m
+[32m+[m[32m          this.closeForm();[m
+[32m+[m[32m          this.loadData();[m
+[32m+[m[32m        }[m
+       },[m
+       error: (err) => {[m
+         console.error('Error al crear producto:', err);[m
+[36m@@ -95,9 +116,11 @@[m [mexport class Products implements OnInit {[m
+ [m
+   productToEdit: Partial<Product> = {};[m
+   editing = false;[m
+[32m+[m[32m  selectedEditFile: File | null = null;[m
+ [m
+   openEditForm(product: Product) {[m
+     this.productToEdit = { ...product };[m
+[32m+[m[32m    this.selectedEditFile = null;[m
+     this.editing = true;[m
+   }[m
+ [m
+[36m@@ -105,13 +128,32 @@[m [mexport class Products implements OnInit {[m
+     this.editing = false;[m
+   }[m
+ [m
+[32m+[m[32m  onEditFileSelected(event: Event) {[m
+[32m+[m[32m    const input = event.target as HTMLInputElement;[m
+[32m+[m[32m    this.selectedEditFile = input.files?.[0] ?? null;[m
+[32m+[m[32m  }[m
+[32m+[m
+   updateProduct() {[m
+     if (!this.productToEdit.id) return;[m
+ [m
+     this.productService.update(this.productToEdit.id, this.productToEdit).subscribe({[m
+       next: () => {[m
+[31m-        this.closeEditForm();[m
+[31m-        this.loadData();[m
+[32m+[m[32m        if (this.selectedEditFile) {[m
+[32m+[m[32m          this.productService.uploadImage(this.productToEdit.id!, this.selectedEditFile).subscribe({[m
+[32m+[m[32m            next: () => {[m
+[32m+[m[32m              this.closeEditForm();[m
+[32m+[m[32m              this.loadData();[m
+[32m+[m[32m            },[m
+[32m+[m[32m            error: (err) => {[m
+[32m+[m[32m              console.error('Error al subir la imagen:', err);[m
+[32m+[m[32m              this.closeEditForm();[m
+[32m+[m[32m              this.loadData();[m
+[32m+[m[32m            }[m
+[32m+[m[32m          });[m
+[32m+[m[32m        } else {[m
+[32m+[m[32m          this.closeEditForm();[m
+[32m+[m[32m          this.loadData();[m
+[32m+[m[32m        }[m
+       },[m
+       error: (err) => {[m
+         console.error('Error al actualizar producto:', err);[m
+[1mdiff --git a/src/styles.scss b/src/styles.scss[m
+[1mindex 90d4ee0..e4fb67e 100644[m
+[1m--- a/src/styles.scss[m
+[1m+++ b/src/styles.scss[m
+[36m@@ -1 +1,29 @@[m
+[31m-/* You can add global styles to this file, and also import other style files */[m
+[32m+[m[32m* {[m
+[32m+[m[32m  box-sizing: border-box;[m
+[32m+[m[32m}[m
+[32m+[m
+[32m+[m[32mhtml, body {[m
+[32m+[m[32m  margin: 0;[m
+[32m+[m[32m  padding: 0;[m
+[32m+[m[32m  width: 100%;[m
+[32m+[m[32m  min-height: 100vh;[m
+[32m+[m[32m  font-family: Arial, sans-serif;[m
+[32m+[m[32m}[m
+[32m+[m
+[32m+[m[32mapp-root {[m
+[32m+[m[32m  display: block;[m
+[32m+[m[32m  min-height: 100vh;[m
+[32m+[m[32m}[m
+[32m+[m
+[32m+[m[32m.placeholder-img {[m
+[32m+[m[32m  width: 32px;[m
+[32m+[m[32m  height: 32px;[m
+[32m+[m[32m  display: flex;[m
+[32m+[m[32m  align-items: center;[m
+[32m+[m[32m  justify-content: center;[m
+[32m+[m[32m  font-size: 24px;[m
+[32m+[m
+[32m+[m[32m  &::before {[m
+[32m+[m[32m    content: "🖼️";[m
+[32m+[m[32m  }[m
+[32m+[m[32m}[m

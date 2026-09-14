@@ -90,6 +90,13 @@ table {
   border-collapse: collapse;
   background: white;
 
+  th:nth-child(1), td:nth-child(1) { width: 8%; }
+  th:nth-child(2), td:nth-child(2) { width: 32%; }
+  th:nth-child(3), td:nth-child(3) { width: 14%; }
+  th:nth-child(4), td:nth-child(4) { width: 12%; }
+  th:nth-child(5), td:nth-child(5) { width: 12%; }
+  th:nth-child(6), td:nth-child(6) { width: 22%; }
+
   thead {
     background-color: #2e3192;
     color: white;
@@ -112,13 +119,6 @@ table {
       font-size: 13px;
     }
   }
-}
-
-.placeholder-img {
-  width: 32px;
-  height: 32px;
-  background-color: #333;
-  border-radius: 4px;
 }
 
 .stock-badge {
@@ -145,11 +145,7 @@ td button {
   cursor: pointer;
   margin-right: 4px;
 
-  &:nth-of-type(1) {
-    background-color: #2e3192;
-  }
-
-  &:nth-of-type(2) {
-    background-color: #f57c00;
-  }
+  &:nth-of-type(1) { background-color: #2e3192; }
+  &:nth-of-type(2) { background-color: #f57c00; }
+  &:nth-of-type(3) { background-color: #d32f2f; }
 }

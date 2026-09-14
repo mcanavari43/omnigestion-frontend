@@ -1,1 +1,38 @@
-/* You can add global styles to this file, and also import other style files */
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  min-height: 100vh;
+  font-family: Arial, sans-serif;
+}
+
+app-root {
+  display: block;
+  min-height: 100vh;
+}
+
+.placeholder-img {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+
+  &::before {
+    content: "🖼️";
+  }
+}
+
+table thead th:last-child {
+  text-align: right !important;
+}
+
+table tbody td:last-child {
+  text-align: right;
+}
+

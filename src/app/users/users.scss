@@ -171,6 +171,12 @@ td button {
       font-weight: 500;
     }
   }
+  table {
+    th:nth-child(1), td:nth-child(1) { width: 25%; }
+    th:nth-child(2), td:nth-child(2) { width: 15%; }
+    th:nth-child(3), td:nth-child(3) { width: 15%; }
+    th:nth-child(4), td:nth-child(4) { width: 45%; text-align: right; }
+  }
 
   .modal-actions {
     display: flex;

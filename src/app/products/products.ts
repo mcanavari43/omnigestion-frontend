@@ -45,21 +45,42 @@ export class Products implements OnInit {
 
   showForm = false;
   newProduct: Partial<Product> = {};
+  selectedFile: File | null = null;
 
   openForm() {
     this.showForm = true;
     this.newProduct = {};
+    this.selectedFile = null;
   }
 
   closeForm() {
     this.showForm = false;
   }
 
+  onFileSelected(event: Event) {
+    const input = event.target as HTMLInputElement;
+    this.selectedFile = input.files?.[0] ?? null;
+  }
+
   saveProduct() {
     this.productService.create(this.newProduct).subscribe({
-      next: () => {
-        this.closeForm();
-        this.loadData();
+      next: (created) => {
+        if (this.selectedFile) {
+          this.productService.uploadImage(created.id, this.selectedFile).subscribe({
+            next: () => {
+              this.closeForm();
+              this.loadData();
+            },
+            error: (err) => {
+              console.error('Error al subir la imagen:', err);
+              this.closeForm();
+              this.loadData();
+            }
+          });
+        } else {
+          this.closeForm();
+          this.loadData();
+        }
       },
       error: (err) => {
         console.error('Error al crear producto:', err);
@@ -95,9 +116,11 @@ export class Products implements OnInit {
 
   productToEdit: Partial<Product> = {};
   editing = false;
+  selectedEditFile: File | null = null;
 
   openEditForm(product: Product) {
     this.productToEdit = { ...product };
+    this.selectedEditFile = null;
     this.editing = true;
   }
 
@@ -105,13 +128,32 @@ export class Products implements OnInit {
     this.editing = false;
   }
 
+  onEditFileSelected(event: Event) {
+    const input = event.target as HTMLInputElement;
+    this.selectedEditFile = input.files?.[0] ?? null;
+  }
+
   updateProduct() {
     if (!this.productToEdit.id) return;
 
     this.productService.update(this.productToEdit.id, this.productToEdit).subscribe({
       next: () => {
-        this.closeEditForm();
-        this.loadData();
+        if (this.selectedEditFile) {
+          this.productService.uploadImage(this.productToEdit.id!, this.selectedEditFile).subscribe({
+            next: () => {
+              this.closeEditForm();
+              this.loadData();
+            },
+            error: (err) => {
+              console.error('Error al subir la imagen:', err);
+              this.closeEditForm();
+              this.loadData();
+            }
+          });
+        } else {
+          this.closeEditForm();
+          this.loadData();
+        }
       },
       error: (err) => {
         console.error('Error al actualizar producto:', err);
@@ -127,6 +169,34 @@ export class Products implements OnInit {
     if (!stock) return 'unknown';
     if (stock.currentQuantity <= stock.minimumQuantity) return 'low';
     return 'ok';
+  }
+
+  stockToAdjust: Product | null = null;
+  adjustType = 'in';
+  adjustQuantity = 0;
+  adjustReason = '';
+
+  openAdjustModal(product: Product) {
+    this.stockToAdjust = product;
+    this.adjustType = 'in';
+    this.adjustQuantity = 0;
+    this.adjustReason = '';
+  }
+
+  closeAdjustModal() {
+    this.stockToAdjust = null;
+  }
+
+  confirmAdjust() {
+    if (!this.stockToAdjust) return;
+
+    this.stockService.adjustStock(this.stockToAdjust.id, this.adjustType, this.adjustQuantity, this.adjustReason).subscribe({
+      next: () => {
+        this.closeAdjustModal();
+        this.loadData();
+      },
+      error: (err) => console.error('Error al ajustar stock:', err)
+    });
   }
 
 }

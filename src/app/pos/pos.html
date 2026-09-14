@@ -2,24 +2,45 @@
   <div class="cart">
     <h3>Venta actual</h3>
 
-    <div *ngFor="let item of cart" class="cart-item">
-      {{ item.quantity }} {{ item.product.name }} — ${{ item.product.salePrice * item.quantity }}
-      <button (click)="removeFromCart(item.product.id)">x</button>
+    <div class="cart-items">
+      <div *ngFor="let item of cart" class="cart-item">
+        <div class="cart-item-info">
+          <div class="cart-item-image">
+            <img *ngIf="item.product.image" [src]="'http://localhost:8080/uploads/products/' + item.product.image" />
+            <div *ngIf="!item.product.image" class="placeholder-img"></div>
+          </div>
+          <span class="qty">{{ item.quantity }}x</span>
+          <span class="name">{{ item.product.name }}</span>
+        </div>
+        <div class="cart-item-price">
+          <span>${{ item.product.salePrice * item.quantity }}</span>
+          <button (click)="removeFromCart(item.product.id)">×</button>
+        </div>
+      </div>
     </div>
 
     <div class="total">
-      TOTAL: ${{ getTotal() }}
+      <span>TOTAL</span>
+      <span>${{ getTotal() }}</span>
     </div>
 
-    <button (click)="confirmSale()" [disabled]="cart.length === 0">Confirmar venta</button>
+    <label>Método de pago</label>
+    <div class="payment-toggle">
+      <button [class.active]="paymentMethod === 'cash'" (click)="paymentMethod = 'cash'">Efectivo</button>
+      <button [class.active]="paymentMethod === 'card'" (click)="paymentMethod = 'card'">Tarjeta</button>
+    </div>
+
+    <button class="confirm-btn" (click)="confirmSale()" [disabled]="cart.length === 0">Confirmar venta</button>
   </div>
 
   <div class="product-grid">
     <div *ngFor="let product of products" class="product-tile" (click)="addToCart(product)">
-      <img *ngIf="product.image" [src]="'http://localhost:8080/uploads/products/' + product.image" width="40" />
-      <div *ngIf="!product.image" class="placeholder-img"></div>
-      <p>{{ product.name }}</p>
-      <p>${{ product.salePrice }}</p>
+      <div class="product-image">
+        <img *ngIf="product.image" [src]="'http://localhost:8080/uploads/products/' + product.image" />
+        <div *ngIf="!product.image" class="placeholder-img"></div>
+      </div>
+      <p class="product-name">{{ product.name }}</p>
+      <p class="product-price">${{ product.salePrice }}</p>
     </div>
   </div>
 
