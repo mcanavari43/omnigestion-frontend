@@ -31,12 +31,14 @@ export class Pos implements OnInit {
   searchTerm = '';
   showSplitChoice = false;
   splitSale = true;
+  quickAdjustQuantity = 0;
+  showQuickAdjust = false;
 
   constructor(
     private productService: ProductService,
     private saleService: SaleService,
     private stockService: StockService,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
   ) { }
 
   ngOnInit() {
@@ -119,6 +121,27 @@ export class Pos implements OnInit {
 
     this.showPendingOrderForm = true;
   }
+
+  openQuickAdjust() {
+    this.showSplitChoice = false;
+    this.showQuickAdjust = true;
+    this.quickAdjustQuantity = 0;
+  }
+
+  quickAdjustReason = 'Stock no registrado';
+
+  confirmQuickAdjust() {
+    if (!this.pendingItem) return;
+
+    this.stockService.adjustStock(this.pendingItem.product.id, 'in', this.quickAdjustQuantity, this.quickAdjustReason).subscribe({
+      next: () => {
+        this.showQuickAdjust = false;
+        this.loadProducts();
+        this.cdr.detectChanges();
+      }
+    });
+  }
+
 
   confirmPendingOrder() {
     if (!this.pendingItem) return;

@@ -75,12 +75,38 @@
   <div class="modal-overlay" *ngIf="showSplitChoice">
     <div class="modal">
       <h3>Stock insuficiente</h3>
-      <p>{{ pendingItem?.product?.name }} — Pediste {{ pendingItem?.quantity }}, hay {{ pendingItem ? getStockQuantity(pendingItem.product.id) : 0 }} disponibles</p>
+      <p class="split-product-name">{{ pendingItem?.product?.name }}</p>
+      <p class="split-quantity">Pediste {{ pendingItem?.quantity }} — Disponibles: {{ pendingItem ? getStockQuantity(pendingItem.product.id) : 0 }}</p>
 
       <div class="modal-actions">
-        <button (click)="chooseSplit(true)">Vender lo disponible + pedido por el resto</button>
-        <button (click)="chooseSplit(false)">Todo el pedido va bajo pedido</button>
+        <button class="split-btn" (click)="chooseSplit(true)">Vender disponible + pedido</button>
+        <button class="split-btn" (click)="chooseSplit(false)">Todo bajo pedido</button>
+        <button class="split-btn secondary" (click)="openQuickAdjust()">Actualizar stock</button>
       </div>
     </div>
   </div>
+  <div class="modal-overlay" *ngIf="showQuickAdjust">
+    <div class="modal">
+      <h3>Ajuste rápido</h3>
+      <p class="split-product-name">{{ pendingItem?.product?.name }}</p>
+
+      <label>Motivo</label>
+      <select [(ngModel)]="quickAdjustReason">
+        <option value="Stock no registrado">Stock no registrado</option>
+        <option value="Devolución de cliente">Devolución de cliente</option>
+        <option value="Corrección de conteo">Corrección de conteo</option>
+      </select>
+
+      <label>Cantidad</label>
+      <input type="number" [(ngModel)]="quickAdjustQuantity" />
+
+      <div class="modal-actions">
+        <button (click)="showQuickAdjust = false">Cancelar</button>
+        <button (click)="confirmQuickAdjust()">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+
+
 </div>
