@@ -112,13 +112,6 @@ export class Pos implements OnInit {
   chooseSplit(split: boolean) {
     this.showSplitChoice = false;
     this.splitSale = split;
-
-    if (split && this.pendingItem) {
-      const available = this.getStockQuantity(this.pendingItem.product.id);
-      const pendingQty = this.pendingItem.quantity - available;
-      this.pendingItem = { ...this.pendingItem, quantity: pendingQty };
-    }
-
     this.showPendingOrderForm = true;
   }
 

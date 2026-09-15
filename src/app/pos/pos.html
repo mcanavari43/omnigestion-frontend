@@ -52,10 +52,9 @@
   <div class="modal-overlay" *ngIf="showPendingOrderForm">
     <div class="modal">
       <h3>Venta bajo pedido</h3>
-      <p>Producto: {{ pendingItem?.product?.name }}</p>
-
-      <label>Cantidad</label>
-      <input type="number" [(ngModel)]="pendingItem!.quantity" />
+      <p><strong>{{ pendingItem?.product?.name }}</strong></p>
+      <p *ngIf="splitSale">Se venden {{ pendingItem ? getStockQuantity(pendingItem.product.id) : 0 }} ahora — Quedan {{ pendingItem ? (pendingItem.quantity - getStockQuantity(pendingItem.product.id)) : 0 }} pendientes</p>
+      <p *ngIf="!splitSale">Pedido completo: {{ pendingItem?.quantity }} unidades</p>
 
       <label>Nombre y apellido</label>
       <input type="text" [(ngModel)]="customerName" />
