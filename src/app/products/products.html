@@ -102,7 +102,10 @@
 
       <label>Imagen</label>
       <img *ngIf="productToEdit.image" [src]="'http://localhost:8080/uploads/products/' + productToEdit.image" width="48" />
-      <input type="file" accept="image/*" (change)="onEditFileSelected($event)" />
+      <label class="file-upload-btn">
+         Seleccionar imagen
+        <input type="file" accept="image/*" (change)="onEditFileSelected($event)" hidden />
+      </label>
 
       <div class="modal-actions">
         <button (click)="closeEditForm()">Cancelar</button>
