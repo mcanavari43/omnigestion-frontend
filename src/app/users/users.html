@@ -71,7 +71,7 @@
         <div *ngFor="let module of getModules()" class="permission-module">
           <h4>{{ module }}</h4>
           <label *ngFor="let action of getActionsByModule(module)" class="permission-checkbox">
-            <input type="checkbox" [checked]="isChecked(action.id)" (change)="togglePermission(action.id)" />
+            <input type="checkbox" [ngModel]="isChecked(action.id)" (ngModelChange)="togglePermission(action.id)" />
             {{ action.description }}
           </label>
         </div>
