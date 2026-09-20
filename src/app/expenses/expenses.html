@@ -6,6 +6,7 @@
   <table>
     <thead>
     <tr>
+      <th>Comprobante</th>
       <th>Categoría</th>
       <th>Monto</th>
       <th>Fecha</th>
@@ -14,6 +15,9 @@
     </thead>
     <tbody>
     <tr *ngFor="let expense of expenses">
+      <td>
+        <img *ngIf="expense.receiptImage" [src]="'http://localhost:8080/uploads/expenses/' + expense.receiptImage" width="32" />
+      </td>
       <td>{{ expense.category }}</td>
       <td>${{ expense.amount }}</td>
       <td>{{ expense.date }}</td>
