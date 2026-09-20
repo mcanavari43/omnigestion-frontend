@@ -1,13 +1,13 @@
 import { TestBed } from '@angular/core/testing';
 
-import { Action } from './action';
+import { ActionService } from './action';
 
-describe('Action', () => {
-  let service: Action;
+describe('ActionService', () => {
+  let service: ActionService;
 
   beforeEach(() => {
     TestBed.configureTestingModule({});
-    service = TestBed.inject(Action);
+    service = TestBed.inject(ActionService);
   });
 
   it('should be created', () => {

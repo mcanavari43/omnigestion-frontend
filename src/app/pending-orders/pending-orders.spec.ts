@@ -1,4 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { provideHttpClient } from '@angular/common/http';
+import { provideRouter } from '@angular/router';
 
 import { PendingOrders } from './pending-orders';
 
@@ -9,6 +12,7 @@ describe('PendingOrders', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [PendingOrders],
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])]
     }).compileComponents();
 
     fixture = TestBed.createComponent(PendingOrders);
