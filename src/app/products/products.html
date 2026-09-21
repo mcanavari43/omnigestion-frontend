@@ -59,6 +59,8 @@
       <label>Imagen</label>
       <input type="file" accept="image/*" (change)="onFileSelected($event)" />
 
+      <p *ngIf="formError" style="color: red; font-size: 12px;">{{ formError }}</p>
+
       <div class="modal-actions">
         <button (click)="closeForm()">Cancelar</button>
         <button (click)="saveProduct()">Agregar producto</button>

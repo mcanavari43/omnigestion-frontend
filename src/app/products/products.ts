@@ -14,6 +14,7 @@ export class Products implements OnInit {
 
   products: Product[] = [];
   stockMap: Map<number, Stock> = new Map();
+  formError = '';
 
   constructor(
     private productService: ProductService,
@@ -63,6 +64,7 @@ export class Products implements OnInit {
   }
 
   saveProduct() {
+    this.formError = '';
     this.productService.create(this.newProduct).subscribe({
       next: (created) => {
         if (this.selectedFile) {
@@ -84,6 +86,7 @@ export class Products implements OnInit {
       },
       error: (err) => {
         console.error('Error al crear producto:', err);
+        this.formError = err.error?.message || 'No se pudo crear el producto. Verificá los datos ingresados.';
       }
     });
   }
