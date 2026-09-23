@@ -8,6 +8,7 @@ export interface User {
   username: string;
   role: string;
   active: boolean;
+  token?: string;
 }
 
 @Injectable({
@@ -43,6 +44,10 @@ export class Auth {
 
   isOwner(): boolean {
     return this.currentUser?.role === 'owner';
+  }
+
+  getToken(): string {
+    return this.currentUser?.token ?? '';
   }
 
 }
