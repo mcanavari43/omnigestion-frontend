@@ -5,6 +5,8 @@ import { Pos } from './pos/pos';
 import { PendingOrders } from './pending-orders/pending-orders';
 import { Expenses } from './expenses/expenses';
 import { Users } from './users/users';
+import {Ticket} from './ticket/ticket';
+import {SalesHistory} from './sales-history/sales-history';
 
 export const routes: Routes = [
   { path: '', component: Login },
@@ -13,4 +15,6 @@ export const routes: Routes = [
   { path: 'pending-orders', component: PendingOrders },
   { path: 'expenses', component: Expenses },
   { path: 'users', component: Users },
+  { path: 'ticket/:id', component: Ticket },
+  { path: 'sales-history', component: SalesHistory },
 ];

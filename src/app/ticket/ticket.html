@@ -1,0 +1,45 @@
+<div class="ticket-container">
+  <div class="ticket" *ngIf="sale && business">
+    <div class="ticket-header">
+      <h2>{{ business.businessName }}</h2>
+      <p *ngIf="business.address">{{ business.address }}</p>
+      <p *ngIf="business.phone">Tel: {{ business.phone }}</p>
+    </div>
+
+    <div class="ticket-divider">- - - - - - - - - - - - - - - -</div>
+
+    <div class="ticket-meta">
+      <p>Comprobante N° {{ sale.id }}</p>
+      <p>{{ sale.date }}</p>
+      <p>Pago: {{ sale.paymentMethod === 'cash' ? 'Efectivo' : 'Tarjeta' }}</p>
+    </div>
+
+    <div class="ticket-divider">- - - - - - - - - - - - - - - -</div>
+
+    <div class="ticket-items">
+      <div *ngFor="let item of sale.items" class="ticket-item">
+        <div class="ticket-item-row">
+          <span>{{ item.quantity }} x {{ item.productName }}</span>
+        </div>
+        <div class="ticket-item-price">
+          <span>${{ (item.unitPrice || 0) * item.quantity }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="ticket-divider">- - - - - - - - - - - - - - - -</div>
+
+    <div class="ticket-total">
+      <span>TOTAL</span>
+      <span>${{ sale.total }}</span>
+    </div>
+
+    <div class="ticket-footer">
+      <p>¡Gracias por su compra!</p>
+    </div>
+  </div>
+
+  <div class="ticket-actions">
+    <button (click)="print()">Imprimir</button>
+  </div>
+</div>

@@ -36,3 +36,10 @@ table tbody td:last-child {
   text-align: right;
 }
 
+@media print {
+  app-navbar,
+  .app-footer {
+    display: none !important;
+  }
+}
+

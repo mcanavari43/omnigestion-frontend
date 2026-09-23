@@ -4,6 +4,7 @@ import { Observable } from 'rxjs';
 
 export interface SaleItem {
   productId: number;
+  productName?: string;
   quantity: number;
   unitPrice?: number;
   customerName?: string;
@@ -16,6 +17,8 @@ export interface Sale {
   id: number;
   total: number;
   status: string;
+  date?: string;
+  paymentMethod?: string;
   items: SaleItem[];
 }
 
@@ -41,6 +44,14 @@ export class SaleService {
 
   createSale(items: SaleItem[], paymentMethod: string = "cash"): Observable<Sale> {
     return this.http.post<Sale>(this.apiUrl, { items, paymentMethod });
+  }
+
+  getAllSales(): Observable<Sale[]> {
+    return this.http.get<Sale[]>(this.apiUrl);
+  }
+
+  getSaleById(id: number): Observable<Sale> {
+    return this.http.get<Sale>(`${this.apiUrl}/${id}`);
   }
 
   getPendingOrders(): Observable<PendingOrder[]> {

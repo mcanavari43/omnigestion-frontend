@@ -1,6 +1,7 @@
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
 import { ProductService, Product } from '../core/product';
 import { SaleService, SaleItem } from '../core/sale';
 import { StockService, Stock } from '../core/stock';
@@ -39,6 +40,7 @@ export class Pos implements OnInit {
     private saleService: SaleService,
     private stockService: StockService,
     private cdr: ChangeDetectorRef,
+    private router: Router
   ) { }
 
   ngOnInit() {
@@ -175,11 +177,12 @@ export class Pos implements OnInit {
     }));
 
     this.saleService.createSale(saleItems, this.paymentMethod).subscribe({
-      next: () => {
+      next: (sale) => {
         this.cart = [];
         this.loadProducts();
         this.cdr.detectChanges();
-      },
+        this.router.navigate(['/ticket', sale.id], { queryParams: { auto: 'true' } });
+        },
       error: (err) => console.error('Error al crear venta:', err)
     });
   }

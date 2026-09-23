@@ -1,0 +1,31 @@
+<div class="sales-history-container">
+  <h2>Ventas de hoy</h2>
+
+  <table>
+    <thead>
+    <tr>
+      <th>N°</th>
+      <th>Hora</th>
+      <th>Total</th>
+      <th>Pago</th>
+      <th>Estado</th>
+      <th>Acciones</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr *ngFor="let sale of sales">
+      <td>{{ sale.id }}</td>
+      <td>{{ formatDate(sale.date) }}</td>
+      <td>${{ sale.total }}</td>
+      <td>{{ sale.paymentMethod === 'cash' ? 'Efectivo' : 'Tarjeta' }}</td>
+      <td>  <span class="status-badge" [ngClass]="sale.status">{{ formatStatus(sale.status) }}</span>
+      </td>
+      <td>
+        <a [routerLink]="['/ticket', sale.id]">Ver ticket</a>
+      </td>
+    </tr>
+    </tbody>
+  </table>
+
+  <p *ngIf="sales.length === 0">No hay ventas registradas hoy.</p>
+</div>
