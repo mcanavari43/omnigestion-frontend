@@ -20,6 +20,7 @@ export class Users implements OnInit {
 
   userToDelete: User | null = null;
   deleteReason = '';
+  formError = '';
 
   userForPermissions: User | null = null;
   userPermissionIds: Set<number> = new Set();
@@ -56,12 +57,16 @@ export class Users implements OnInit {
   }
 
   saveUser() {
+    this.formError = '';
     this.userService.create(this.newUser.name, this.newUser.username, this.newUser.password).subscribe({
       next: () => {
         this.closeForm();
         this.loadUsers();
       },
-      error: (err) => console.error('Error al crear usuario:', err)
+      error: (err) => {
+        console.error('Error al crear usuario:', err);
+        this.formError = err.error?.message || 'No se pudo crear el usuario.';
+      }
     });
   }
 

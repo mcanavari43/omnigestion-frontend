@@ -41,6 +41,7 @@
       <label>Categoría</label>
       <input type="text" [(ngModel)]="newExpense.category" />
 
+      <p *ngIf="formError" style="color: red; font-size: 12px;">{{ formError }}</p>
       <div class="modal-actions">
         <button (click)="closeForm()">Cancelar</button>
         <button (click)="saveExpense()">Guardar</button>

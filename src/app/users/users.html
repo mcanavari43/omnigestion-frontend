@@ -36,6 +36,9 @@
       <input type="text" [(ngModel)]="newUser.username" />
       <label>Contraseña</label>
       <input type="password" [(ngModel)]="newUser.password" />
+
+      <p *ngIf="formError" style="color: red; font-size: 12px;">{{ formError }}</p>
+
       <div class="modal-actions">
         <button (click)="closeForm()">Cancelar</button>
         <button (click)="saveUser()">Agregar</button>

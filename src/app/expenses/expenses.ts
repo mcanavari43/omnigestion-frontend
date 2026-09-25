@@ -18,6 +18,7 @@ export class Expenses implements OnInit {
 
   expenseToDelete: Expense | null = null;
   deleteReason = '';
+  formError = '';
 
   constructor(
     private expenseService: ExpenseService,
@@ -47,12 +48,16 @@ export class Expenses implements OnInit {
   }
 
   saveExpense() {
+    this.formError = '';
     this.expenseService.create(this.newExpense).subscribe({
       next: () => {
         this.closeForm();
         this.loadExpenses();
       },
-      error: (err) => console.error('Error al crear gasto:', err)
+      error: (err) => {
+        console.error('Error al crear gasto:', err);
+        this.formError = err.error?.message || 'No se pudo registrar el gasto.';
+      }
     });
   }
 
