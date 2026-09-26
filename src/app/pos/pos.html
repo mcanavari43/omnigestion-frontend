@@ -82,6 +82,8 @@
         <button class="split-btn" (click)="chooseSplit(false)">Todo bajo pedido</button>
         <button class="split-btn secondary" (click)="openQuickAdjust()">Actualizar stock</button>
       </div>
+
+      <button class="cancel-link" (click)="showSplitChoice = false">Cancelar</button>
     </div>
   </div>
   <div class="modal-overlay" *ngIf="showQuickAdjust">

@@ -37,6 +37,18 @@ select {
   background: white;
 }
 
+.cancel-link {
+  display: block;
+  margin: 16px auto 0;
+  background: none;
+  border: none;
+  color: #d32f2f;
+  font-size: 12px;
+  text-decoration: underline;
+  cursor: pointer;
+  font-weight: 600;
+}
+
 .cart {
   width: 280px;
   background-color: #eeeeee;
