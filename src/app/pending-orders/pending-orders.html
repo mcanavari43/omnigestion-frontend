@@ -25,11 +25,29 @@
         <span *ngIf="order.status === 'pending' && !isLate(order)" class="status ontime">En Plazo</span>
       </td>
       <td *ngIf="order.status === 'pending'">
-        <button (click)="markAsDelivered(order)">Entregar</button>
+        <button (click)="openDeliverModal(order)">Entregar</button>
         <button (click)="cancelOrder(order)">Cancelar</button>
       </td>
       <td *ngIf="order.status !== 'pending'"></td>
     </tr>
     </tbody>
   </table>
+
+  <div class="modal-overlay" *ngIf="orderToDeliver">
+    <div class="modal">
+      <h3>Confirmar Entrega</h3>
+      <p>{{ orderToDeliver?.productName }} — {{ orderToDeliver?.customerName }}</p>
+
+      <label>Método de pago</label>
+      <select [(ngModel)]="deliverPaymentMethod">
+        <option value="cash">Efectivo</option>
+        <option value="card">Tarjeta</option>
+      </select>
+
+      <div class="modal-actions">
+        <button (click)="closeDeliverModal()">Cancelar</button>
+        <button (click)="confirmDeliver()">Confirmar entrega</button>
+      </div>
+    </div>
+  </div>
 </div>

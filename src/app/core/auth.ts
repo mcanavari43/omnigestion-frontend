@@ -9,6 +9,7 @@ export interface User {
   role: string;
   active: boolean;
   token?: string;
+  permissions?: string[];
 }
 
 @Injectable({
@@ -48,6 +49,11 @@ export class Auth {
 
   getToken(): string {
     return this.currentUser?.token ?? '';
+  }
+
+  hasPermission(actionCode: string): boolean {
+    if (this.isOwner()) return true;
+    return this.currentUser?.permissions?.includes(actionCode) ?? false;
   }
 
 }

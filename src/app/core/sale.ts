@@ -58,8 +58,8 @@ export class SaleService {
     return this.http.get<PendingOrder[]>(`${this.apiUrl}/pending-orders`);
   }
 
-  markAsDelivered(id: number): Observable<void> {
-    return this.http.post<void>(`${this.apiUrl}/pending-orders/${id}/deliver`, {});
+  markAsDelivered(id: number, paymentMethod: string = 'cash'): Observable<Sale> {
+    return this.http.post<Sale>(`${this.apiUrl}/pending-orders/${id}/deliver?paymentMethod=${paymentMethod}`, {});
   }
 
   cancelPendingOrder(id: number): Observable<void> {

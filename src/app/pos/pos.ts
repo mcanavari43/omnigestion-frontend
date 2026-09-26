@@ -181,10 +181,13 @@ export class Pos implements OnInit {
         this.cart = [];
         this.loadProducts();
         this.cdr.detectChanges();
-        this.router.navigate(['/ticket', sale.id], { queryParams: { auto: 'true' } });
-        },
+        if (sale) {
+          this.router.navigate(['/ticket', sale.id], { queryParams: { auto: 'true' } });
+        } else {
+          this.router.navigate(['/pending-orders']);
+        }
+      },
       error: (err) => console.error('Error al crear venta:', err)
     });
   }
-
 }
