@@ -20,7 +20,7 @@
         <img *ngIf="product.image" [src]="'http://localhost:8080/uploads/products/' + product.image" width="32" />
         <div *ngIf="!product.image" class="placeholder-img"></div>
       </td>
-      <td>{{ product.name }}</td>
+      <td>{{ product.name | titlecase }}</td>
       <td>{{ product.externalCode }}</td>
       <td>${{ product.salePrice }}</td>
       <td>
