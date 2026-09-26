@@ -44,6 +44,7 @@ export class Pos implements OnInit {
   ) { }
 
   ngOnInit() {
+    this.loadCartFromStorage();
     this.loadProducts();
   }
 
@@ -89,10 +90,12 @@ export class Pos implements OnInit {
     } else {
       this.cart.push({ product, quantity: 1 });
     }
+    this.saveCartToStorage();
   }
 
   removeFromCart(productId: number) {
     this.cart = this.cart.filter(item => item.product.id !== productId);
+    this.saveCartToStorage();
   }
 
   getTotal(): number {
@@ -155,6 +158,7 @@ export class Pos implements OnInit {
     this.saleService.createSale([item], this.paymentMethod).subscribe({
       next: () => {
         this.cart = this.cart.filter(i => i.product.id !== this.pendingItem?.product.id);
+        this.saveCartToStorage();
         this.showPendingOrderForm = false;
         this.pendingItem = null;
         this.customerName = '';
@@ -179,6 +183,7 @@ export class Pos implements OnInit {
     this.saleService.createSale(saleItems, this.paymentMethod).subscribe({
       next: (sale) => {
         this.cart = [];
+        this.saveCartToStorage();
         this.loadProducts();
         this.cdr.detectChanges();
         if (sale) {
@@ -189,5 +194,16 @@ export class Pos implements OnInit {
       },
       error: (err) => console.error('Error al crear venta:', err)
     });
+  }
+
+  private saveCartToStorage() {
+    localStorage.setItem('pos_cart', JSON.stringify(this.cart));
+  }
+
+  private loadCartFromStorage() {
+    const stored = localStorage.getItem('pos_cart');
+    if (stored) {
+      this.cart = JSON.parse(stored);
+    }
   }
 }
