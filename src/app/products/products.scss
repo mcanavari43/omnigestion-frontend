@@ -47,6 +47,21 @@ input[type="file"] {
   }
 }
 
+.search-box {
+  display: block;
+  margin: 0 auto 24px;
+  padding: 10px 16px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  font-size: 13px;
+  width: 300px;
+
+  &:focus {
+    outline: none;
+    border-color: #2e3192;
+  }
+}
+
 .modal {
   background-color: #e0e0e0;
   padding: 32px;

@@ -15,6 +15,7 @@ export class Products implements OnInit {
   products: Product[] = [];
   stockMap: Map<number, Stock> = new Map();
   formError = '';
+  searchTerm = '';
 
   constructor(
     private productService: ProductService,
@@ -24,6 +25,12 @@ export class Products implements OnInit {
 
   ngOnInit() {
     this.loadData();
+  }
+
+  get filteredProducts(): Product[] {
+    if (!this.searchTerm.trim()) return this.products;
+    const term = this.searchTerm.toLowerCase();
+    return this.products.filter(p => p.name.toLowerCase().includes(term) || (p.externalCode && p.externalCode.toLowerCase().includes(term)));
   }
 
   loadData() {
