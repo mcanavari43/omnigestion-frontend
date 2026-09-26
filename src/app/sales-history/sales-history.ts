@@ -26,7 +26,7 @@ export class SalesHistory implements OnInit {
     this.saleService.getAllSales().subscribe({
       next: (data) => {
         console.log('Ventas recibidas:', data);
-        this.sales = data.filter(sale => this.isToday(sale.date));
+       this.sales =  data;
         console.log('Ventas de hoy filtradas:', this.sales);
         this.cdr.detectChanges();
       }
