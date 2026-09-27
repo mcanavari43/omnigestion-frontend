@@ -48,15 +48,22 @@
       </div>
     </div>
   </div>
-
   <div class="modal-overlay" *ngIf="showPendingOrderForm">
     <div class="modal">
-      <h3>Venta bajo pedido</h3>
-      <p><strong>{{ pendingItem?.product?.name }}</strong></p>
-      <p *ngIf="splitSale">Se venden {{ pendingItem ? getStockQuantity(pendingItem.product.id) : 0 }} ahora — Quedan {{ pendingItem ? (pendingItem.quantity - getStockQuantity(pendingItem.product.id)) : 0 }} pendientes</p>
-      <p *ngIf="!splitSale">Pedido completo: {{ pendingItem?.quantity }} unidades</p>
+      <h3>Stock insuficiente — Pedido bajo pedido</h3>
+      <p class="split-quantity">Los siguientes productos no tienen stock suficiente y quedarán como pedido pendiente:</p>
 
-      <label>Nombre y apellido</label>
+      <div class="pending-items-list">
+        <div *ngFor="let item of pendingCartItems" class="pending-item-row">
+          <div class="row-top">
+            <span>{{ item.quantity }}x {{ item.product.name }}</span>
+            <span class="available-note">Disp: {{ getStockQuantity(item.product.id) }}</span>
+          </div>
+          <button class="adjust-link" (click)="openQuickAdjust(item.product)">Ajustar stock</button>
+        </div>
+      </div>
+
+      <label>Nombre y apellido del cliente</label>
       <input type="text" [(ngModel)]="customerName" />
 
       <label>Teléfono</label>
@@ -66,30 +73,16 @@
       <input type="date" [(ngModel)]="estimatedArrivalDate" />
 
       <div class="modal-actions">
-        <button (click)="showPendingOrderForm = false">Cancelar</button>
-        <button (click)="confirmPendingOrder()">Confirmar pedido</button>
+        <button (click)="closePendingOrderForm()">Cancelar</button>
+        <button (click)="confirmMultiPendingOrder()">Confirmar pedido</button>
       </div>
     </div>
   </div>
-  <div class="modal-overlay" *ngIf="showSplitChoice">
-    <div class="modal">
-      <h3>Stock insuficiente</h3>
-      <p class="split-product-name">{{ pendingItem?.product?.name }}</p>
-      <p class="split-quantity">Pediste {{ pendingItem?.quantity }} — Disponibles: {{ pendingItem ? getStockQuantity(pendingItem.product.id) : 0 }}</p>
 
-      <div class="modal-actions">
-        <button class="split-btn" (click)="chooseSplit(true)">Vender disponible + pedido</button>
-        <button class="split-btn" (click)="chooseSplit(false)">Todo bajo pedido</button>
-        <button class="split-btn secondary" (click)="openQuickAdjust()">Actualizar stock</button>
-      </div>
-
-      <button class="cancel-link" (click)="showSplitChoice = false">Cancelar</button>
-    </div>
-  </div>
   <div class="modal-overlay" *ngIf="showQuickAdjust">
     <div class="modal">
       <h3>Ajuste rápido</h3>
-      <p class="split-product-name">{{ pendingItem?.product?.name }}</p>
+      <p class="split-product-name">{{ quickAdjustProduct?.name }}</p>
 
       <label>Motivo</label>
       <select [(ngModel)]="quickAdjustReason">
@@ -102,7 +95,7 @@
       <input type="number" [(ngModel)]="quickAdjustQuantity" />
 
       <div class="modal-actions">
-        <button (click)="showQuickAdjust = false">Cancelar</button>
+        <button (click)="closeQuickAdjust()">Cancelar</button>
         <button (click)="confirmQuickAdjust()">Confirmar</button>
       </div>
     </div>

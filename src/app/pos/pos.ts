@@ -24,15 +24,16 @@ export class Pos implements OnInit {
   stockMap: Map<number, Stock> = new Map();
 
   showPendingOrderForm = false;
-  pendingItem: CartItem | null = null;
+  pendingCartItems: CartItem[] = [];
   customerName = '';
   customerPhone = '';
   estimatedArrivalDate = '';
   paymentMethod = 'cash';
   searchTerm = '';
-  showSplitChoice = false;
-  splitSale = true;
+
+  quickAdjustProduct: Product | null = null;
   quickAdjustQuantity = 0;
+  quickAdjustReason = 'Stock no registrado';
   showQuickAdjust = false;
 
   constructor(
@@ -103,72 +104,88 @@ export class Pos implements OnInit {
   }
 
   confirmSale() {
-    const itemWithoutStock = this.cart.find(item => !this.hasStock(item.product.id, item.quantity));
+    const itemsWithoutStock = this.cart.filter(item => !this.hasStock(item.product.id, item.quantity));
 
-    if (itemWithoutStock) {
-      this.pendingItem = itemWithoutStock;
-      this.showSplitChoice = true;
+    if (itemsWithoutStock.length > 0) {
+      this.pendingCartItems = itemsWithoutStock;
+      this.customerName = '';
+      this.customerPhone = '';
+      this.estimatedArrivalDate = '';
+      this.showPendingOrderForm = true;
       return;
     }
 
     this.submitSale(this.cart);
   }
 
-  chooseSplit(split: boolean) {
-    this.showSplitChoice = false;
-    this.splitSale = split;
-    this.showPendingOrderForm = true;
+  closePendingOrderForm() {
+    this.showPendingOrderForm = false;
+    this.pendingCartItems = [];
   }
 
-  openQuickAdjust() {
-    this.showSplitChoice = false;
-    this.showQuickAdjust = true;
+  openQuickAdjust(product: Product) {
+    this.quickAdjustProduct = product;
     this.quickAdjustQuantity = 0;
+    this.quickAdjustReason = 'Stock no registrado';
+    this.showQuickAdjust = true;
   }
 
-  quickAdjustReason = 'Stock no registrado';
+  closeQuickAdjust() {
+    this.showQuickAdjust = false;
+    this.quickAdjustProduct = null;
+  }
 
   confirmQuickAdjust() {
-    if (!this.pendingItem) return;
+    if (!this.quickAdjustProduct) return;
 
-    this.stockService.adjustStock(this.pendingItem.product.id, 'in', this.quickAdjustQuantity, this.quickAdjustReason).subscribe({
-      next: () => {
-        this.showQuickAdjust = false;
+    this.stockService.adjustStock(this.quickAdjustProduct.id, 'in', this.quickAdjustQuantity, this.quickAdjustReason).subscribe({
+      next: (updatedStock) => {
+        this.stockMap.set(updatedStock.productId, updatedStock);
+
+        this.pendingCartItems = this.pendingCartItems.filter(item => !this.hasStock(item.product.id, item.quantity));
+
+        if (this.pendingCartItems.length === 0) {
+          this.closeQuickAdjust();
+          this.closePendingOrderForm();
+        } else {
+          this.closeQuickAdjust();
+        }
+
         this.loadProducts();
         this.cdr.detectChanges();
       }
     });
   }
 
-
-  confirmPendingOrder() {
-    if (!this.pendingItem) return;
-
-    const availableQty = this.stockMap.get(this.pendingItem.product.id)?.currentQuantity ?? 0;
-
-    const item: SaleItem = {
-      productId: this.pendingItem.product.id,
-      quantity: this.pendingItem.quantity,
+  confirmMultiPendingOrder() {
+    const pendingSaleItems: SaleItem[] = this.pendingCartItems.map(cartItem => ({
+      productId: cartItem.product.id,
+      quantity: cartItem.quantity,
       customerName: this.customerName,
       customerPhone: this.customerPhone,
       estimatedArrivalDate: this.estimatedArrivalDate,
-      splitSale: this.splitSale
-    };
+      splitSale: true
+    }));
 
-    this.saleService.createSale([item], this.paymentMethod).subscribe({
-      next: () => {
-        this.cart = this.cart.filter(i => i.product.id !== this.pendingItem?.product.id);
+    const availableCartItems = this.cart.filter(item => this.hasStock(item.product.id, item.quantity));
+    const availableSaleItems: SaleItem[] = availableCartItems.map(item => ({
+      productId: item.product.id,
+      quantity: item.quantity
+    }));
+
+    const allItems = [...availableSaleItems, ...pendingSaleItems];
+
+    this.saleService.createSale(allItems, this.paymentMethod).subscribe({
+      next: (sale) => {
+        this.cart = [];
         this.saveCartToStorage();
-        this.showPendingOrderForm = false;
-        this.pendingItem = null;
-        this.customerName = '';
-        this.customerPhone = '';
-        this.estimatedArrivalDate = '';
+        this.closePendingOrderForm();
         this.loadProducts();
         this.cdr.detectChanges();
-
-        if (this.cart.length > 0) {
-          this.submitSale(this.cart);
+        if (sale) {
+          this.router.navigate(['/ticket', sale.id], { queryParams: { auto: 'true' } });
+        } else {
+          this.router.navigate(['/pending-orders']);
         }
       }
     });

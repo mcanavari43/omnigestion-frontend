@@ -36,6 +36,23 @@ table tbody td:last-child {
   text-align: right;
 }
 
+.products-container {
+  padding: 24px;
+
+  > button {
+    display: block;
+    margin: 0 auto 24px;
+    padding: 10px 20px;
+    background-color: #2e3192;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+}
+
 @media print {
   app-navbar,
   .app-footer {

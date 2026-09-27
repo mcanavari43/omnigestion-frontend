@@ -371,3 +371,45 @@ select {
     color: #43a047;
   }
 }
+
+.pending-items-list {
+  margin: 16px 0;
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.pending-item-row {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  background: white;
+  border-radius: 6px;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  font-size: 13px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+
+  .row-top {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    font-weight: 600;
+  }
+
+  .available-note {
+    color: #999;
+    font-size: 11px;
+  }
+}
+
+.adjust-link {
+  background: none;
+  border: none;
+  color: #2e3192;
+  font-size: 11px;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+  padding: 0;
+}
