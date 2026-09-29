@@ -10,7 +10,7 @@
 
     <div class="ticket-meta">
       <p>Comprobante N° {{ sale.id }}</p>
-      <p>{{ sale.date }}</p>
+      <p>{{ formatDate(sale.date) }}</p>
       <p>Pago: {{ sale.paymentMethod === 'cash' ? 'Efectivo' : 'Tarjeta' }}</p>
     </div>
 
