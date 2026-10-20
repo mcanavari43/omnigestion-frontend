@@ -6,7 +6,7 @@
       <div *ngFor="let item of cart" class="cart-item">
         <div class="cart-item-info">
           <div class="cart-item-image">
-            <img *ngIf="item.product.image" [src]="'http://localhost:8080/uploads/products/' + item.product.image" />
+            <img *ngIf="item.product.image" [src]="'/uploads/products/' + item.product.image" />
             <div *ngIf="!item.product.image" class="placeholder-img"></div>
           </div>
           <span class="qty">{{ item.quantity }}x</span>
@@ -39,7 +39,7 @@
     <div class="product-grid">
       <div *ngFor="let product of filteredProducts" class="product-tile" [ngClass]="getStockStatus(product.id)" (click)="addToCart(product)">
         <div class="product-image">
-          <img *ngIf="product.image" [src]="'http://localhost:8080/uploads/products/' + product.image" />
+          <img *ngIf="product.image" [src]="'/uploads/products/' + product.image" />
           <div *ngIf="!product.image" class="placeholder-img"></div>
         </div>
         <p class="product-name">{{ product.name }}</p>

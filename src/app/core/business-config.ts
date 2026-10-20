@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { API_URL } from './api';
 
 export interface BusinessConfig {
   id: number;
@@ -14,7 +15,7 @@ export interface BusinessConfig {
 })
 export class BusinessConfigService {
 
-  private apiUrl = 'http://localhost:8080/api/business-config';
+  private apiUrl = `${API_URL}/business-config`;
 
   constructor(private http: HttpClient) { }
 

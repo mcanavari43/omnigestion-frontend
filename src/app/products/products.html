@@ -17,7 +17,7 @@
     <tbody>
     <tr *ngFor="let product of filteredProducts">
       <td>
-        <img *ngIf="product.image" [src]="'http://localhost:8080/uploads/products/' + product.image" width="32" />
+        <img *ngIf="product.image" [src]="'/uploads/products/' + product.image" width="32" />
         <div *ngIf="!product.image" class="placeholder-img"></div>
       </td>
       <td>{{ product.name | titlecase }}</td>
@@ -103,7 +103,7 @@
       <input type="number" [(ngModel)]="productToEdit.costPrice" />
 
       <label>Imagen</label>
-      <img *ngIf="productToEdit.image" [src]="'http://localhost:8080/uploads/products/' + productToEdit.image" width="48" />
+      <img *ngIf="productToEdit.image" [src]="'/uploads/products/' + productToEdit.image" width="48" />
       <label class="file-upload-btn">
          Seleccionar imagen
         <input type="file" accept="image/*" (change)="onEditFileSelected($event)" hidden />

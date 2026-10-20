@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, tap } from 'rxjs';
+import { API_URL } from './api';
 
 export interface User {
   id: number;
@@ -17,7 +18,7 @@ export interface User {
 })
 export class Auth {
 
-  private apiUrl = 'http://localhost:8080/api/users';
+  private apiUrl = `${API_URL}/users`;
   currentUser: User | null = null;
 
   constructor(private http: HttpClient) { }

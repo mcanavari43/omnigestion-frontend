@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { API_URL } from './api';
 
 export interface User {
   id: number;
@@ -22,7 +23,7 @@ export interface Action {
 })
 export class UserService {
 
-  private apiUrl = 'http://localhost:8080/api/users';
+  private apiUrl = `${API_URL}/users`;
 
   constructor(private http: HttpClient) { }
 
