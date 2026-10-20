@@ -28,7 +28,7 @@ export class ExpenseService {
 
   getAll(category?: string, fromDate?: string, toDate?: string): Observable<Expense[]> {
     let params = '';
-    if (category) params += `category=${category}&`;
+    if (category) params += `category=${encodeURIComponent(category)}&`;
     if (fromDate) params += `fromDate=${fromDate}&`;
     if (toDate) params += `toDate=${toDate}&`;
     return this.http.get<Expense[]>(`${this.apiUrl}?${params}`, { headers: this.getHeaders() });
@@ -51,7 +51,7 @@ export class ExpenseService {
   }
 
   suggestCategories(query: string): Observable<string[]> {
-    return this.http.get<string[]>(`${this.apiUrl}/categories/suggest?q=${query}`, { headers: this.getHeaders() });
+    return this.http.get<string[]>(`${this.apiUrl}/categories/suggest?q=${encodeURIComponent(query)}`, { headers: this.getHeaders() });
   }
 
 }

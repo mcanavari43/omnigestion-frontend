@@ -8,14 +8,16 @@ import { Users } from './users/users';
 import {Ticket} from './ticket/ticket';
 import {SalesHistory} from './sales-history/sales-history';
 import {ownerGuard} from './core/owner.guard';
+import {authGuard} from './core/auth.guard';
 
 export const routes: Routes = [
   { path: '', component: Login },
-  { path: 'products', component: Products },
-  { path: 'pos', component: Pos },
-  { path: 'pending-orders', component: PendingOrders },
-  { path: 'expenses', component: Expenses, canActivate: [ownerGuard] },
-  { path: 'users', component: Users, canActivate: [ownerGuard] },
-  { path: 'ticket/:id', component: Ticket },
-  { path: 'sales-history', component: SalesHistory },
+  { path: 'products', component: Products, canActivate: [authGuard] },
+  { path: 'pos', component: Pos, canActivate: [authGuard] },
+  { path: 'pending-orders', component: PendingOrders, canActivate: [authGuard] },
+  { path: 'expenses', component: Expenses, canActivate: [authGuard, ownerGuard] },
+  { path: 'users', component: Users, canActivate: [authGuard, ownerGuard] },
+  { path: 'ticket/:id', component: Ticket, canActivate: [authGuard] },
+  { path: 'sales-history', component: SalesHistory, canActivate: [authGuard] },
+  { path: '**', redirectTo: '' },
 ];

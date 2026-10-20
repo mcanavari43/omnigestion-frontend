@@ -6,7 +6,7 @@
     <a routerLink="/pos">POS</a>
     <a routerLink="/pending-orders">Pedidos pendientes</a>
     <a routerLink="/sales-history">Ventas del día</a>
-    <a *ngIf="auth.hasPermission('expense.view')" routerLink="/expenses">Gastos</a>
+    <a *ngIf="auth.isOwner()" routerLink="/expenses">Gastos</a>
     <a *ngIf="auth.isOwner()" routerLink="/users">Usuarios</a>
   </div>
 

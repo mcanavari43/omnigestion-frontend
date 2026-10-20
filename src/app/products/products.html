@@ -3,6 +3,8 @@
   <input type="text" placeholder="Buscar producto..." [(ngModel)]="searchTerm" class="search-box" />
   <button (click)="openForm()">+Agregar producto</button>
 
+  <p *ngIf="actionError" style="color: red; font-size: 12px;">{{ actionError }}</p>
+
   <table>
     <thead>
     <tr>
@@ -131,6 +133,8 @@
 
       <label>Motivo</label>
       <input type="text" [(ngModel)]="adjustReason" />
+
+      <p *ngIf="formError" style="color: red; font-size: 12px;">{{ formError }}</p>
 
       <div class="modal-actions">
         <button (click)="closeAdjustModal()">Cancelar</button>

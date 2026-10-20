@@ -3,6 +3,8 @@
 
   <button (click)="openForm()">+Agregar nuevo usuario</button>
 
+  <p *ngIf="actionError" style="color: red; font-size: 12px;">{{ actionError }}</p>
+
   <table>
     <thead>
     <tr>
@@ -18,9 +20,11 @@
       <td>{{ user.role }}</td>
       <td>{{ user.active ? 'Activo' : 'Inactivo' }}</td>
       <td>
-        <button (click)="openPermissionsModal(user)">Permisos</button>
-        <button (click)="toggleActive(user)">{{ user.active ? 'Desactivar' : 'Activar' }}</button>
-        <button (click)="openDeleteModal(user)">Eliminar</button>
+        <ng-container *ngIf="user.role !== 'owner'">
+          <button (click)="openPermissionsModal(user)">Permisos</button>
+          <button (click)="toggleActive(user)">{{ user.active ? 'Desactivar' : 'Activar' }}</button>
+          <button (click)="openDeleteModal(user)">Eliminar</button>
+        </ng-container>
       </td>
     </tr>
     </tbody>
@@ -53,6 +57,7 @@
       <p>{{ userToDelete?.name }}</p>
       <label>Motivo</label>
       <input type="text" [(ngModel)]="deleteReason" />
+      <p *ngIf="formError" style="color: red; font-size: 12px;">{{ formError }}</p>
       <div class="modal-actions">
         <button (click)="closeDeleteModal()">Cancelar</button>
         <button (click)="confirmDelete()">Eliminar</button>

@@ -35,6 +35,7 @@ export class Pos implements OnInit {
   quickAdjustQuantity = 0;
   quickAdjustReason = 'Stock no registrado';
   showQuickAdjust = false;
+  quickAdjustError = '';
 
   constructor(
     private productService: ProductService,
@@ -127,6 +128,7 @@ export class Pos implements OnInit {
     this.quickAdjustProduct = product;
     this.quickAdjustQuantity = 0;
     this.quickAdjustReason = 'Stock no registrado';
+    this.quickAdjustError = '';
     this.showQuickAdjust = true;
   }
 
@@ -153,6 +155,10 @@ export class Pos implements OnInit {
 
         this.loadProducts();
         this.cdr.detectChanges();
+      },
+      error: (err) => {
+        console.error('Error al ajustar stock:', err);
+        this.quickAdjustError = err.error?.message || 'No se pudo ajustar el stock.';
       }
     });
   }

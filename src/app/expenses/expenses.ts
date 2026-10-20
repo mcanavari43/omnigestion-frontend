@@ -64,6 +64,7 @@ export class Expenses implements OnInit {
   openDeleteModal(expense: Expense) {
     this.expenseToDelete = expense;
     this.deleteReason = '';
+    this.formError = '';
   }
 
   closeDeleteModal() {
@@ -78,7 +79,10 @@ export class Expenses implements OnInit {
         this.closeDeleteModal();
         this.loadExpenses();
       },
-      error: (err) => console.error('Error al eliminar gasto:', err)
+      error: (err) => {
+        console.error('Error al eliminar gasto:', err);
+        this.formError = err.error?.message || 'No se pudo eliminar el gasto.';
+      }
     });
   }
 

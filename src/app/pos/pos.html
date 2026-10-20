@@ -94,6 +94,8 @@
       <label>Cantidad</label>
       <input type="number" [(ngModel)]="quickAdjustQuantity" />
 
+      <p *ngIf="quickAdjustError" style="color: red; font-size: 12px;">{{ quickAdjustError }}</p>
+
       <div class="modal-actions">
         <button (click)="closeQuickAdjust()">Cancelar</button>
         <button (click)="confirmQuickAdjust()">Confirmar</button>

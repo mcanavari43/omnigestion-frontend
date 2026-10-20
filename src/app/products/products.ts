@@ -15,6 +15,7 @@ export class Products implements OnInit {
   products: Product[] = [];
   stockMap: Map<number, Stock> = new Map();
   formError = '';
+  actionError = '';
   searchTerm = '';
 
   constructor(
@@ -57,6 +58,8 @@ export class Products implements OnInit {
 
   openForm() {
     this.showForm = true;
+    this.formError = '';
+    this.actionError = '';
     this.newProduct = {};
     this.selectedFile = null;
   }
@@ -82,6 +85,7 @@ export class Products implements OnInit {
             },
             error: (err) => {
               console.error('Error al subir la imagen:', err);
+              this.actionError = err.error?.message || 'El producto se creó, pero no se pudo subir la imagen.';
               this.closeForm();
               this.loadData();
             }
@@ -131,6 +135,7 @@ export class Products implements OnInit {
   openEditForm(product: Product) {
     this.productToEdit = { ...product };
     this.selectedEditFile = null;
+    this.actionError = '';
     this.editing = true;
   }
 
@@ -156,6 +161,7 @@ export class Products implements OnInit {
             },
             error: (err) => {
               console.error('Error al subir la imagen:', err);
+              this.actionError = err.error?.message || 'El producto se actualizó, pero no se pudo subir la imagen.';
               this.closeEditForm();
               this.loadData();
             }
@@ -191,6 +197,7 @@ export class Products implements OnInit {
     this.adjustType = 'in';
     this.adjustQuantity = 0;
     this.adjustReason = '';
+    this.formError = '';
   }
 
   closeAdjustModal() {
@@ -205,7 +212,10 @@ export class Products implements OnInit {
         this.closeAdjustModal();
         this.loadData();
       },
-      error: (err) => console.error('Error al ajustar stock:', err)
+      error: (err) => {
+        console.error('Error al ajustar stock:', err);
+        this.formError = err.error?.message || 'No se pudo ajustar el stock.';
+      }
     });
   }
 

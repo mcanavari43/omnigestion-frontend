@@ -21,6 +21,7 @@ export class Users implements OnInit {
   userToDelete: User | null = null;
   deleteReason = '';
   formError = '';
+  actionError = '';
 
   userForPermissions: User | null = null;
   userPermissionIds: Set<number> = new Set();
@@ -71,14 +72,20 @@ export class Users implements OnInit {
   }
 
   toggleActive(user: User) {
+    this.actionError = '';
     this.userService.toggleActive(user.id, !user.active).subscribe({
-      next: () => this.loadUsers()
+      next: () => this.loadUsers(),
+      error: (err) => {
+        console.error('Error al cambiar el estado del usuario:', err);
+        this.actionError = err.error?.message || 'No se pudo cambiar el estado del usuario.';
+      }
     });
   }
 
   openDeleteModal(user: User) {
     this.userToDelete = user;
     this.deleteReason = '';
+    this.formError = '';
   }
 
   closeDeleteModal() {
@@ -91,6 +98,10 @@ export class Users implements OnInit {
       next: () => {
         this.closeDeleteModal();
         this.loadUsers();
+      },
+      error: (err) => {
+        console.error('Error al eliminar usuario:', err);
+        this.formError = err.error?.message || 'No se pudo eliminar el usuario.';
       }
     });
   }

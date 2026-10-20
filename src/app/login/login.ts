@@ -20,14 +20,13 @@ export class Login {
 
   onLogin() {
     this.auth.login(this.username, this.password).subscribe({
-      next: (user) => {
-        console.log('Login exitoso:', user);
+      next: () => {
         this.errorMessage = '';
         this.router.navigate(['/products']);
       },
       error: (err) => {
         console.error('Error de login:', err);
-        this.errorMessage = 'Usuario o contraseña incorrectos';
+        this.errorMessage = err.error?.message || 'Usuario o contraseña incorrectos';
       }
     });
   }

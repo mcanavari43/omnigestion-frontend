@@ -24,7 +24,7 @@ export class ProductService {
   constructor(private http: HttpClient) { }
 
   getAll(search?: string): Observable<Product[]> {
-    const url = search ? `${this.apiUrl}?search=${search}` : this.apiUrl;
+    const url = search ? `${this.apiUrl}?search=${encodeURIComponent(search)}` : this.apiUrl;
     return this.http.get<Product[]>(url);
   }
 
