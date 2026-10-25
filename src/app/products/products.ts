@@ -108,6 +108,7 @@ export class Products implements OnInit {
   openDeleteModal(product: Product) {
     this.productToDelete = product;
     this.deleteReason = '';
+    this.formError = '';
   }
 
   closeDeleteModal() {
@@ -124,6 +125,7 @@ export class Products implements OnInit {
       },
       error: (err) => {
         console.error('Error al eliminar producto:', err);
+        this.formError = err.error?.message || 'No se pudo eliminar el producto.';
       }
     });
   }

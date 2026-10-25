@@ -78,6 +78,8 @@
       <label>Motivo</label>
       <input type="text" [(ngModel)]="deleteReason" />
 
+      <p *ngIf="formError" style="color: red; font-size: 12px;">{{ formError }}</p>
+
       <div class="modal-actions">
         <button (click)="closeDeleteModal()">Cancelar</button>
         <button (click)="confirmDelete()">Eliminar Producto</button>
