@@ -41,13 +41,13 @@ Otras características técnicas:
 - Componentes standalone (sin NgModules).
 - Estilos en SCSS.
 - Detección de cambios clásica con Zone.js: `main.ts` importa `zone.js` y `app.config.ts` registra `provideZoneChangeDetection({ eventCoalescing: true })`. Esto se habilitó para corregir un error de doble clic presente en toda la aplicación.
-- Formularios con `FormsModule` (`ngModel`) y llamadas HTTP mediante `provideHttpClient()`.
+- Formularios con `FormsModule` (`ngModel`) y llamadas HTTP mediante `provideHttpClient(withInterceptors([authInterceptor]))`.
 - Los componentes de pantalla usan `ChangeDetectorRef.detectChanges()` tras cargar datos.
 
 ## Requisitos previos
 
 - Node.js compatible con Angular 21 y npm 10.9.0 (o superior).
-- Backend de OmniGestion en ejecución en `http://localhost:8080` (ver [Configuración del backend](#configuración-del-backend)).
+- Backend de OmniGestion en ejecución en `http://localhost:8080` para el servidor de desarrollo (ver [Configuración del backend](#configuración-del-backend)).
 
 ## Instalación y scripts
 
@@ -67,12 +67,17 @@ Scripts definidos en `package.json`:
 
 ## Configuración del backend
 
-La URL del backend está escrita directamente en el código; no existen archivos `src/environments` ni configuración de proxy (`proxy.conf.json`) en el proyecto. Los servicios de `src/app/core` definen su propia URL base, y los componentes construyen las URLs de imágenes con el mismo host:
+El frontend usa URLs relativas al origen desde el que se sirve; no hay ningún host del backend escrito en el código ni archivos `src/environments`:
 
-- API REST: `http://localhost:8080/api/...`
-- Imágenes de productos: `http://localhost:8080/uploads/products/<nombre-de-archivo>` (el campo `image` del producto guarda el nombre del archivo).
+- API REST: `/api/...` (constante `API_URL` en `src/app/core/api.ts`, usada por todos los servicios de `core`).
+- Imágenes: `/uploads/products/<nombre-de-archivo>` y `/uploads/expenses/<nombre-de-archivo>` (el campo `image` del producto y `receiptImage` del gasto guardan el nombre del archivo).
 
-Para apuntar a otro servidor es necesario modificar esas URLs en los servicios y en las plantillas de `products`, `pos` (imágenes). El backend debe permitir solicitudes CORS desde el origen del servidor de desarrollo (`http://localhost:4200` por defecto).
+Quién reenvía esas rutas al backend depende del entorno:
+
+- **Docker (Nginx):** `nginx.conf` sirve la aplicación compilada y reenvía `/api/` y `/uploads/` a `http://backend:8080` (acepta archivos de hasta 12 MB). Como todo se sirve desde el mismo origen, la aplicación funciona también desde otros equipos de la red local (`http://<ip-del-servidor>:4200`).
+- **Desarrollo (`ng serve`):** `angular.json` configura `proxyConfig: "proxy.conf.json"`, que reenvía `/api` y `/uploads` a `http://localhost:8080`.
+
+Para apuntar a otro backend basta con cambiar el destino en `proxy.conf.json` (desarrollo) o en `nginx.conf` (Docker).
 
 ## Estructura del proyecto
 
@@ -83,10 +88,15 @@ src/
   styles.scss               Estilos globales
   app/
     app.ts / app.html         Componente raíz: navbar, router-outlet y pie de página
-    app.config.ts             Providers: Zone.js, router y HttpClient
-    app.routes.ts             Definición de rutas
+    app.config.ts             Providers: Zone.js, router y HttpClient con interceptor
+    app.routes.ts             Definición de rutas y guards
     core/                     Servicios y modelos de acceso a la API
-      auth.ts                   Login, sesión y rol
+      api.ts                    URL base relativa de la API (/api)
+      auth.ts                   Login, sesión, token, rol y permisos
+      auth.guard.ts             Guard: exige sesión iniciada
+      owner.guard.ts            Guard: exige rol owner
+      auth.interceptor.ts       Agrega el token y maneja las respuestas 401
+      business-config.ts        Datos del negocio (para el ticket)
       user.ts                   CRUD de usuarios y permisos
       action.ts                 Catálogo de acciones (permisos)
       product.ts                Productos e imágenes
@@ -100,6 +110,8 @@ src/
     pending-orders/           Pedidos pendientes
     expenses/                 Gastos
     users/                    Usuarios y permisos
+    sales-history/            Historial de ventas
+    ticket/                   Ticket de una venta
 ```
 
 Cada carpeta de pantalla contiene el componente (`.ts`), su plantilla (`.html`), estilos (`.scss`) y su archivo de pruebas (`.spec.ts`).
@@ -116,25 +128,26 @@ Definidas en `src/app/app.routes.ts`:
 | `/pending-orders` | Pedidos pendientes |
 | `/expenses` | Gastos |
 | `/users` | Usuarios |
+| `/sales-history` | Historial de ventas |
+| `/ticket/:id` | Ticket de una venta |
 
-Todas las rutas se cargan de forma directa (no hay lazy loading). No existen guards de ruta ni interceptores HTTP: la restricción de acceso se aplica únicamente ocultando enlaces en la barra de navegación (ver la sección siguiente).
+Todas las rutas se cargan de forma directa (no hay lazy loading). Todas, salvo el login, están protegidas por `authGuard`, que redirige a `/` si no hay sesión; `/expenses` y `/users` además exigen el rol `owner` mediante `ownerGuard`, que redirige a `/pos`. Cualquier otra ruta redirige a `/`.
 
 ## Autenticación y permisos
 
-- **Login:** `Auth.login()` envía `POST /api/users/login` con `{ username, password }`. La respuesta (objeto `User` con `id`, `name`, `username`, `role`, `active`) se guarda en `Auth.currentUser` y en `localStorage` bajo la clave `currentUser`. No se maneja token; el backend identifica al usuario por otros medios (ver el encabezado `X-User-Id` más abajo).
+- **Login:** `Auth.login()` envía `POST /api/users/login` con `{ username, password }`. La respuesta (objeto `User` con `id`, `name`, `username`, `role`, `active`, `token` y `permissions`) se guarda en `Auth.currentUser` y en `localStorage` bajo la clave `currentUser`. Si falla, la pantalla muestra el mensaje devuelto por el backend.
+- **Token:** `authInterceptor` agrega el encabezado `Authorization: Bearer <token>` a todas las solicitudes dirigidas a `/api/`. Si el backend responde 401 (token vencido o inválido) en cualquier solicitud que no sea el login, cierra la sesión y redirige a `/`.
 - **Restauración de sesión:** el constructor de `App` llama a `Auth.loadUserFromStorage()`, que rehidrata `currentUser` desde `localStorage`.
 - **Cierre de sesión:** `Auth.logout()` limpia `currentUser` y la clave de `localStorage`; la barra de navegación redirige a `/`.
-- **Visibilidad de la interfaz:** `app.html` muestra la barra de navegación y el pie de página solo si hay un usuario autenticado. `Auth.isOwner()` devuelve `true` cuando `role === 'owner'`; solo en ese caso la barra muestra los enlaces a Gastos y Usuarios.
-- **Permisos granulares:** el backend expone un catálogo de acciones (`Action`: `id`, `code`, `module`, `description`) y permite asignarlas a cada usuario desde la pantalla de Usuarios. La validación de esos permisos ocurre en el backend; el frontend no los evalúa por sí mismo.
-- **Encabezado `X-User-Id`:** `ExpenseService` agrega este encabezado a todas las solicitudes de gastos con el `id` del usuario actual (o `0` si no hay sesión), para que el backend valide los permisos.
-
-Advertencia: dado que no hay guards, un usuario que no sea `owner` puede acceder a `/expenses` o `/users` escribiendo la URL. La protección efectiva depende del backend.
+- **Visibilidad de la interfaz:** `app.html` muestra la barra de navegación y el pie de página solo si hay un usuario autenticado. `Auth.isOwner()` devuelve `true` cuando `role === 'owner'`; solo en ese caso la barra muestra los enlaces a Gastos y Usuarios, y `ownerGuard` impide abrir esas rutas escribiendo la URL.
+- **Permisos granulares:** el backend expone un catálogo de acciones (`Action`: `id`, `code`, `module`, `description`) y permite asignarlas a cada usuario desde la pantalla de Usuarios. `Auth.hasPermission()` usa la lista `permissions` del login para adaptar la interfaz (el owner tiene todos los permisos); la validación efectiva ocurre en el backend.
+- **Encabezado `X-User-Id`:** `ExpenseService` todavía agrega este encabezado a las solicitudes de gastos, pero el backend ya no lo usa: identifica al usuario por el token.
 
 ## Pantallas
 
 ### Login (`/`)
 
-Formulario de usuario y contraseña. Si la autenticación es correcta, redirige a `/products`; si falla, muestra el mensaje "Usuario o contraseña incorrectos".
+Formulario de usuario y contraseña. Si la autenticación es correcta, redirige a `/products`; si falla, muestra el mensaje del backend o, si no lo hay, "Usuario o contraseña incorrectos".
 
 ### Barra de navegación
 
@@ -166,15 +179,15 @@ Tabla con producto, cliente (nombre y teléfono), cantidad, fecha estimada (form
 
 ### Gastos (`/expenses`)
 
-Visible solo para el rol `owner` en la navegación. Lista de gastos (categoría, monto, fecha), alta mediante formulario (monto, fecha, categoría) y eliminación con motivo. El servicio también implementa filtros por categoría y rango de fechas, un resumen por categoría (`/summary`), sugerencia de categorías y actualización, pero la pantalla actual usa únicamente listado, alta y baja. El servicio incluye además el campo `receiptImage` en el modelo.
+Solo para el rol `owner` (enlace en la navegación y `ownerGuard`). Lista de gastos (categoría, monto, fecha), alta mediante formulario (monto, fecha, categoría) y eliminación con motivo. El servicio también implementa filtros por categoría y rango de fechas, un resumen por categoría (`/summary`), sugerencia de categorías y actualización, pero la pantalla actual usa únicamente listado, alta y baja. El servicio incluye además el campo `receiptImage` en el modelo.
 
 ### Usuarios (`/users`)
 
-Visible solo para el rol `owner` en la navegación. Tabla con nombre, rol y estado. Permite crear usuarios (nombre, usuario y contraseña), activar o desactivar, eliminar con motivo y gestionar permisos: un modal agrupa las acciones del catálogo por módulo con casillas de verificación y guarda la selección completa como lista de ids de acción.
+Solo para el rol `owner` (enlace en la navegación y `ownerGuard`). Tabla con nombre, rol y estado. Permite crear usuarios (nombre, usuario y contraseña), activar o desactivar, eliminar con motivo y gestionar permisos: un modal agrupa las acciones del catálogo por módulo con casillas de verificación y guarda la selección completa como lista de ids de acción.
 
 ## Servicios del núcleo y endpoints
 
-Base: `http://localhost:8080`. Todos los servicios son `providedIn: 'root'`.
+Base: `/api` (relativa, ver [Configuración del backend](#configuración-del-backend)). Todos los servicios son `providedIn: 'root'`.
 
 | Servicio | Método | Endpoint |
 | --- | --- | --- |
@@ -193,16 +206,19 @@ Base: `http://localhost:8080`. Todos los servicios son `providedIn: 'root'`.
 | `StockService` | `getAll` | `GET /api/stock` |
 | | `adjustStock` | `POST /api/stock/{productId}/movements?type=&quantity=&reason=` |
 | `SaleService` | `createSale` | `POST /api/sales` (cuerpo: `{ items, paymentMethod }`) |
+| | `getAllSales` | `GET /api/sales` |
+| | `getSaleById` | `GET /api/sales/{id}` |
 | | `getPendingOrders` | `GET /api/sales/pending-orders` |
-| | `markAsDelivered` | `POST /api/sales/pending-orders/{id}/deliver` |
+| | `markAsDelivered` | `POST /api/sales/pending-orders/{id}/deliver?paymentMethod=` |
 | | `cancelPendingOrder` | `POST /api/sales/pending-orders/{id}/cancel` |
 | `ExpenseService` | `getAll` | `GET /api/expenses?category=&fromDate=&toDate=` |
 | | `create` / `update` | `POST /api/expenses` / `PUT /api/expenses/{id}` |
 | | `delete` | `DELETE /api/expenses/{id}?reason=...` |
 | | `getSummary` | `GET /api/expenses/summary` |
 | | `suggestCategories` | `GET /api/expenses/categories/suggest?q=` |
+| `BusinessConfigService` | `getConfig` / `updateConfig` | `GET /api/business-config` / `PUT /api/business-config` |
 
-Todas las solicitudes de `ExpenseService` incluyen el encabezado `X-User-Id`. Cada `SaleItem` puede incluir `customerName`, `customerPhone`, `estimatedArrivalDate` y `splitSale` para las ventas bajo pedido.
+`authInterceptor` agrega el token a todas las solicitudes. Cada `SaleItem` puede incluir `customerName`, `customerPhone`, `estimatedArrivalDate` y `splitSale` para las ventas bajo pedido.
 
 ## Servidor de desarrollo
 
@@ -212,7 +228,7 @@ Para iniciar el servidor de desarrollo local, ejecute:
 ng serve
 ```
 
-Una vez que el servidor esté en ejecución, abra el navegador en `http://localhost:4200/`. La aplicación se recargará automáticamente al modificar los archivos fuente.
+Una vez que el servidor esté en ejecución, abra el navegador en `http://localhost:4200/`. La aplicación se recargará automáticamente al modificar los archivos fuente. Las solicitudes a `/api` y `/uploads` se reenvían al backend en `http://localhost:8080` mediante `proxy.conf.json`.
 
 ## Generación de código (scaffolding)
 
@@ -248,7 +264,7 @@ Para ejecutar las pruebas unitarias con el ejecutor [Vitest](https://vitest.dev/
 ng test
 ```
 
-El proyecto usa el builder `@angular/build:unit-test`, con `jsdom` como entorno de DOM. Existen archivos `.spec.ts` junto al componente raíz, cada pantalla y cada servicio de `core`.
+El proyecto usa el builder `@angular/build:unit-test`, con `jsdom` como entorno de DOM. Existen archivos `.spec.ts` junto al componente raíz, cada pantalla, los servicios de `core` (salvo `business-config`), `authGuard` y `authInterceptor`, con 26 pruebas en total.
 
 ## Pruebas end-to-end
 
