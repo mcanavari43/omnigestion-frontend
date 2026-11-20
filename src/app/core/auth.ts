@@ -3,6 +3,9 @@ import { HttpClient } from '@angular/common/http';
 import { Observable, tap } from 'rxjs';
 import { API_URL } from './api';
 
+/** Browser storage key of the sale in progress; cleared whenever the session changes. */
+export const POS_CART_KEY = 'pos_cart';
+
 export interface User {
   id: number;
   name: string;
@@ -28,6 +31,8 @@ export class Auth {
       tap(user => {
         this.currentUser = user;
         localStorage.setItem('currentUser', JSON.stringify(user));
+        // A new session starts with an empty cart, never with what a previous user left behind.
+        localStorage.removeItem(POS_CART_KEY);
       })
     );
   }
@@ -42,6 +47,7 @@ export class Auth {
   logout() {
     this.currentUser = null;
     localStorage.removeItem('currentUser');
+    localStorage.removeItem(POS_CART_KEY);
   }
 
   isOwner(): boolean {
