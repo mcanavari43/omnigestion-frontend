@@ -40,6 +40,11 @@
 
       <app-payment-method-selector [(value)]="deliverPaymentMethod" />
 
+      <div class="deliver-error" role="status" aria-live="polite">
+        <p *ngIf="deliverError">{{ deliverError }}</p>
+        <a *ngIf="deliverError === cashClosedMessage" routerLink="/cash">Ir a Caja para abrirla</a>
+      </div>
+
       <div class="modal-actions">
         <button (click)="closeDeliverModal()">Cancelar</button>
         <button (click)="confirmDeliver()" [disabled]="!deliverPaymentMethod">Confirmar entrega</button>

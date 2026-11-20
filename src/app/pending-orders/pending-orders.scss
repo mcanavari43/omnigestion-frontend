@@ -143,3 +143,20 @@ td button {
     }
   }
 }
+
+.deliver-error {
+  font-size: 13px;
+
+  p {
+    margin: 8px 0 4px;
+    color: #b71c1c;
+    font-weight: 600;
+  }
+
+  a {
+    display: inline-block;
+    min-height: 24px;
+    color: #2e3192;
+    font-weight: 600;
+  }
+}

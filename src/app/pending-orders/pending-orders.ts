@@ -1,13 +1,14 @@
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { SaleService, PendingOrder } from '../core/sale';
 import { PaymentMethodCode } from '../core/payment-method';
 import { PaymentMethodSelector } from '../payment-method-selector/payment-method-selector';
+import { CASH_CLOSED_MESSAGE } from '../core/cash';
 
 @Component({
   selector: 'app-pending-orders',
-  imports: [CommonModule, PaymentMethodSelector],
+  imports: [CommonModule, RouterLink, PaymentMethodSelector],
   templateUrl: './pending-orders.html',
   styleUrl: './pending-orders.scss'
 })
@@ -16,6 +17,8 @@ export class PendingOrders implements OnInit {
   orders: PendingOrder[] = [];
   orderToDeliver: PendingOrder | null = null;
   deliverPaymentMethod: PaymentMethodCode | null = 'cash';
+  deliverError = '';
+  readonly cashClosedMessage = CASH_CLOSED_MESSAGE;
 
   constructor(
     private saleService: SaleService,
@@ -45,10 +48,12 @@ export class PendingOrders implements OnInit {
   openDeliverModal(order: PendingOrder) {
     this.orderToDeliver = order;
     this.deliverPaymentMethod = 'cash';
+    this.deliverError = '';
   }
 
   closeDeliverModal() {
     this.orderToDeliver = null;
+    this.deliverError = '';
   }
 
   confirmDeliver() {
@@ -60,6 +65,11 @@ export class PendingOrders implements OnInit {
         this.loadOrders();
         this.cdr.detectChanges();
         this.router.navigate(['/ticket', sale.id], { queryParams: { auto: 'true' } });
+      },
+      // Delivering charges the customer, so the backend rejects it while the register is closed.
+      error: (err) => {
+        this.deliverError = err.error?.message || 'No se pudo registrar la entrega.';
+        this.cdr.detectChanges();
       }
     });
   }
