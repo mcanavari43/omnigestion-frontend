@@ -22,7 +22,8 @@ export class Login {
     this.auth.login(this.username, this.password).subscribe({
       next: () => {
         this.errorMessage = '';
-        this.router.navigate(['/products']);
+        // Employees work at the counter, so they land on billing; the owner manages products.
+        this.router.navigate([this.auth.isOwner() ? '/products' : '/pos']);
       },
       error: (err) => {
         console.error('Error de login:', err);
