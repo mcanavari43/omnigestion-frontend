@@ -5,6 +5,8 @@ import { Router } from '@angular/router';
 import { ProductService, Product } from '../core/product';
 import { SaleService, SaleItem } from '../core/sale';
 import { StockService, Stock } from '../core/stock';
+import { PaymentMethodCode } from '../core/payment-method';
+import { PaymentMethodSelector } from '../payment-method-selector/payment-method-selector';
 
 interface CartItem {
   product: Product;
@@ -14,9 +16,10 @@ interface CartItem {
 // Upper bound for a typed cart quantity; keeps totals sane and fits the backend Integer.
 const MAX_CART_QUANTITY = 99999;
 
+import { POS_CART_KEY } from '../core/auth';
 @Component({
   selector: 'app-pos',
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, PaymentMethodSelector],
   templateUrl: './pos.html',
   styleUrl: './pos.scss'
 })
@@ -31,7 +34,7 @@ export class Pos implements OnInit {
   customerName = '';
   customerPhone = '';
   estimatedArrivalDate = '';
-  paymentMethod = 'cash';
+  paymentMethod: PaymentMethodCode | null = 'cash';
   searchTerm = '';
   stockLoaded = false;
 
@@ -161,6 +164,8 @@ export class Pos implements OnInit {
   }
 
   confirmSale() {
+    if (!this.paymentMethod) return;
+
     const itemsWithoutStock = this.cart.filter(item => !this.hasStock(item.product.id, item.quantity));
 
     if (itemsWithoutStock.length > 0) {
@@ -220,6 +225,8 @@ export class Pos implements OnInit {
   }
 
   confirmMultiPendingOrder() {
+    if (!this.paymentMethod) return;
+
     const pendingSaleItems: SaleItem[] = this.pendingCartItems.map(cartItem => ({
       productId: cartItem.product.id,
       quantity: cartItem.quantity,
@@ -254,6 +261,8 @@ export class Pos implements OnInit {
   }
 
   private submitSale(items: CartItem[]) {
+    if (!this.paymentMethod) return;
+
     const saleItems: SaleItem[] = items.map(item => ({
       productId: item.product.id,
       quantity: item.quantity
@@ -276,11 +285,11 @@ export class Pos implements OnInit {
   }
 
   private saveCartToStorage() {
-    localStorage.setItem('pos_cart', JSON.stringify(this.cart));
+    localStorage.setItem(POS_CART_KEY, JSON.stringify(this.cart));
   }
 
   private loadCartFromStorage() {
-    const stored = localStorage.getItem('pos_cart');
+    const stored = localStorage.getItem(POS_CART_KEY);
     if (stored) {
       this.cart = JSON.parse(stored);
     }

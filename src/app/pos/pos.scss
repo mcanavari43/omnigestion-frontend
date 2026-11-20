@@ -211,29 +211,6 @@ select {
     }
   }
 
-  .payment-toggle {
-    display: flex;
-    gap: 8px;
-    margin-bottom: 12px;
-
-    button {
-      flex: 1;
-      padding: 10px;
-      border: 2px solid #ccc;
-      background: white;
-      color: #666;
-      border-radius: 6px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-
-      &.active {
-        border-color: #2e3192;
-        background-color: #2e3192;
-        color: white;
-      }
-    }
-  }
   .total {
     display: flex;
     justify-content: space-between;

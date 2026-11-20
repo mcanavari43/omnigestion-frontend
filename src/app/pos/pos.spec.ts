@@ -3,7 +3,10 @@ import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { provideRouter } from '@angular/router';
 
+import { EMPTY } from 'rxjs';
+
 import { Pos } from './pos';
+import { SaleService } from '../core/sale';
 
 describe('Pos', () => {
   let component: Pos;
@@ -139,6 +142,46 @@ describe('Pos', () => {
       expect(el.querySelector('.stock-notice')!.textContent).toContain(
         'No hay stock. Cargá todo lo que pide el cliente: lo que falte queda como pedido pendiente.'
       );
+    });
+  });
+
+  describe('payment method', () => {
+    function clickButton(el: HTMLElement, label: string) {
+      const found = Array.from(el.querySelectorAll('button')).find(b => b.textContent!.trim().endsWith(label))!;
+      found.click();
+      refresh();
+    }
+
+    beforeEach(() => {
+      localStorage.removeItem('pos_cart');
+      component.cart = [{ product: { id: 1, name: 'Bisagra', salePrice: 100 } as any, quantity: 1 }];
+      component.stockMap.set(1, { id: 1, productId: 1, productName: 'Bisagra', currentQuantity: 10, minimumQuantity: 0 });
+      component.stockLoaded = true;
+    });
+
+    it('starts on Efectivo, so a cash sale needs no extra click', () => {
+      refresh();
+      const el = fixture.nativeElement as HTMLElement;
+
+      expect(component.paymentMethod).toBe('cash');
+      expect(el.querySelector<HTMLButtonElement>('.confirm-btn')!.disabled).toBe(false);
+    });
+
+    it.each([
+      [['Efectivo'], 'cash'],
+      [['Débito'], 'debit'],
+      [['Crédito'], 'credit'],
+      [['Transferencia'], 'transfer'],
+      [['Mercado Pago'], 'mercadopago']
+    ])('sends the right code when choosing %s', (clicks, code) => {
+      const createSale = vi.spyOn(TestBed.inject(SaleService), 'createSale').mockReturnValue(EMPTY);
+      refresh();
+      const el = fixture.nativeElement as HTMLElement;
+
+      clicks.forEach(label => clickButton(el, label));
+      el.querySelector<HTMLButtonElement>('.confirm-btn')!.click();
+
+      expect(createSale).toHaveBeenCalledWith([{ productId: 1, quantity: 1 }], code);
     });
   });
 

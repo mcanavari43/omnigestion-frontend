@@ -36,13 +36,9 @@
       <span>${{ getTotal() }}</span>
     </div>
 
-    <label>Método de pago</label>
-    <div class="payment-toggle">
-      <button [class.active]="paymentMethod === 'cash'" (click)="paymentMethod = 'cash'">Efectivo</button>
-      <button [class.active]="paymentMethod === 'card'" (click)="paymentMethod = 'card'">Tarjeta</button>
-    </div>
+    <app-payment-method-selector [(value)]="paymentMethod" />
 
-    <button class="confirm-btn" (click)="confirmSale()" [disabled]="cart.length === 0">Confirmar venta</button>
+    <button class="confirm-btn" (click)="confirmSale()" [disabled]="cart.length === 0 || !paymentMethod">Confirmar venta</button>
   </div>
 
   <div class="product-grid-container">
