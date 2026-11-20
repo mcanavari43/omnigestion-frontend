@@ -19,5 +19,6 @@ export const routes: Routes = [
   { path: 'users', component: Users, canActivate: [authGuard, ownerGuard] },
   { path: 'ticket/:id', component: Ticket, canActivate: [authGuard] },
   { path: 'sales-history', component: SalesHistory, canActivate: [authGuard] },
+  { path: 'cash', loadComponent: () => import('./cash-register/cash-register').then(m => m.CashRegister), canActivate: [authGuard] },
   { path: '**', redirectTo: '' },
 ];

@@ -1,0 +1,117 @@
+<div class="cash-container">
+  <h2>Caja</h2>
+
+  <p class="sr-only" role="status" aria-live="polite">{{ statusMessage() }}</p>
+
+  @if (closedSummary(); as summary) {
+    <section class="card closing-summary" aria-labelledby="closing-summary-title">
+      <h3 id="closing-summary-title">Resumen del cierre</h3>
+      <p class="meta">
+        Abierta {{ formatDateTime(summary.openedAt) }} · Cerrada {{ formatDateTime(summary.closedAt) }} · {{ summary.salesCount }} ventas
+      </p>
+      <dl class="totals">
+        @for (method of methods; track method) {
+          <div><dt>{{ methodLabels[method] }}</dt><dd>{{ formatMoney(total(summary, method)) }}</dd></div>
+        }
+        <div><dt>Monto inicial</dt><dd>{{ formatMoney(summary.openingAmount) }}</dd></div>
+        <div class="strong"><dt>Efectivo esperado</dt><dd class="expected">{{ formatMoney(summary.expectedCash) }}</dd></div>
+        <div class="strong"><dt>Efectivo contado</dt><dd class="counted">{{ formatMoney(summary.countedCash) }}</dd></div>
+      </dl>
+      <p [class]="'difference ' + differenceClass(summary.difference)">
+        {{ differenceText(summary.difference) }}
+      </p>
+    </section>
+  }
+
+  @if (!loaded()) {
+    <p>Cargando caja…</p>
+  } @else if (current(); as session) {
+    <section class="card current-session" aria-labelledby="current-session-title">
+      <h3 id="current-session-title">Caja abierta</h3>
+      <p class="meta">Abierta el {{ formatDateTime(session.openedAt) }} · {{ session.salesCount }} ventas</p>
+      <dl class="totals">
+        <div><dt>Monto inicial</dt><dd>{{ formatMoney(session.openingAmount) }}</dd></div>
+        @for (method of methods; track method) {
+          <div><dt>{{ methodLabels[method] }}</dt><dd>{{ formatMoney(total(session, method)) }}</dd></div>
+        }
+        <div class="strong"><dt>Efectivo esperado</dt><dd class="expected">{{ formatMoney(session.expectedCash) }}</dd></div>
+      </dl>
+
+      <form class="close-form" [formGroup]="closeForm" (ngSubmit)="submitClose()" aria-labelledby="close-form-title">
+        <h4 id="close-form-title">Cerrar caja</h4>
+
+        <label for="counted-cash">Efectivo contado</label>
+        <input id="counted-cash" type="number" min="0" step="0.01" inputmode="decimal"
+               formControlName="countedCash"
+               aria-describedby="close-error"
+               [attr.aria-invalid]="closeForm.controls.countedCash.invalid && closeForm.controls.countedCash.touched" />
+
+        <label for="close-notes">Notas (opcional)</label>
+        <textarea id="close-notes" rows="2" maxlength="500" formControlName="notes"></textarea>
+
+        <button type="submit" class="close-btn" [disabled]="closing()">Cerrar caja</button>
+        <p id="close-error" class="error" role="status" aria-live="polite">{{ closeError() }}</p>
+      </form>
+    </section>
+  } @else {
+    <section class="card" aria-label="Abrir caja">
+      <app-cash-open-form idPrefix="cash-page-open" (opened)="onOpened($event)" />
+    </section>
+  }
+
+  @if (isOwner) {
+    <section class="card sessions" aria-labelledby="sessions-title">
+      <h3 id="sessions-title">Cierres de caja</h3>
+
+      <form class="filter-form" [formGroup]="filterForm" (ngSubmit)="loadSessions()" aria-label="Filtrar cierres por fecha de apertura">
+        <label for="sessions-from">Desde</label>
+        <input id="sessions-from" type="date" formControlName="fromDate" />
+        <label for="sessions-to">Hasta</label>
+        <input id="sessions-to" type="date" formControlName="toDate" />
+        <button type="submit">Filtrar</button>
+        <button type="button" (click)="clearFilter()">Limpiar</button>
+      </form>
+
+      @if (sessionsError()) {
+        <p class="error" role="alert">{{ sessionsError() }}</p>
+      }
+
+      <div class="table-scroll" tabindex="0" role="region" aria-labelledby="sessions-title">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Usuario</th>
+              <th scope="col">Apertura</th>
+              <th scope="col">Cierre</th>
+              <th scope="col">Inicial</th>
+              @for (method of methods; track method) {
+                <th scope="col">{{ methodLabels[method] }}</th>
+              }
+              <th scope="col">Esperado</th>
+              <th scope="col">Contado</th>
+              <th scope="col">Diferencia</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of sessions(); track row.id) {
+              <tr>
+                <td>{{ row.userName }}</td>
+                <td>{{ formatDateTime(row.openedAt) }}</td>
+                <td>{{ row.status === 'open' ? 'Abierta' : formatDateTime(row.closedAt) }}</td>
+                <td>{{ formatMoney(row.openingAmount) }}</td>
+                @for (method of methods; track method) {
+                  <td>{{ formatMoney(total(row, method)) }}</td>
+                }
+                <td>{{ formatMoney(row.expectedCash) }}</td>
+                <td>{{ formatMoney(row.countedCash) }}</td>
+                <td [class]="differenceClass(row.difference)">{{ row.status === 'open' ? '—' : differenceText(row.difference) }}</td>
+              </tr>
+            } @empty {
+              <tr><td colspan="12">No hay cierres de caja para mostrar.</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  }
+</div>
