@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import {ActivatedRoute, Router} from '@angular/router';
 import { SaleService, Sale } from '../core/sale';
 import { BusinessConfigService, BusinessConfig } from '../core/business-config';
+import { paymentMethodLabel } from '../core/payment-method';
 
 @Component({
   selector: 'app-ticket',
@@ -14,6 +15,7 @@ export class Ticket implements OnInit {
 
   sale: Sale | null = null;
   business: BusinessConfig | null = null;
+  readonly paymentMethodLabel = paymentMethodLabel;
 
   constructor(
     private route: ActivatedRoute,

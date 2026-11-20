@@ -17,7 +17,7 @@
       <td>{{ sale.id }}</td>
       <td>{{ formatDate(sale.date) }}</td>
       <td>${{ sale.total }}</td>
-      <td>{{ sale.paymentMethod === 'cash' ? 'Efectivo' : 'Tarjeta' }}</td>
+      <td>{{ paymentMethodLabel(sale.paymentMethod) }}</td>
       <td>  <span class="status-badge" [ngClass]="sale.status">{{ formatStatus(sale.status) }}</span>
       </td>
       <td>

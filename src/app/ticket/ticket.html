@@ -11,7 +11,7 @@
     <div class="ticket-meta">
       <p>Comprobante N° {{ sale.id }}</p>
       <p>{{ formatDate(sale.date) }}</p>
-      <p>Pago: {{ sale.paymentMethod === 'cash' ? 'Efectivo' : 'Tarjeta' }}</p>
+      <p>Pago: {{ paymentMethodLabel(sale.paymentMethod) }}</p>
     </div>
 
     <div class="ticket-divider">- - - - - - - - - - - - - - - -</div>

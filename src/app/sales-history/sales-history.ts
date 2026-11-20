@@ -2,6 +2,7 @@ import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { SaleService, Sale } from '../core/sale';
+import { paymentMethodLabel } from '../core/payment-method';
 
 @Component({
   selector: 'app-sales-history',
@@ -12,6 +13,7 @@ import { SaleService, Sale } from '../core/sale';
 export class SalesHistory implements OnInit {
 
   sales: Sale[] = [];
+  readonly paymentMethodLabel = paymentMethodLabel;
 
   constructor(
     private saleService: SaleService,
