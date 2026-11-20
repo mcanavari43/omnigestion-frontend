@@ -6,15 +6,26 @@
       <div *ngFor="let item of cart" class="cart-item">
         <div class="cart-item-info">
           <div class="cart-item-image">
-            <img *ngIf="item.product.image" [src]="'/uploads/products/' + item.product.image" />
+            <img *ngIf="item.product.image" [src]="'/uploads/products/' + item.product.image" alt="" />
             <div *ngIf="!item.product.image" class="placeholder-img"></div>
           </div>
-          <span class="qty">{{ item.quantity }}x</span>
           <span class="name">{{ item.product.name }}</span>
+          <button type="button" class="remove-btn" [attr.aria-label]="'Quitar ' + item.product.name" (click)="removeFromCart(item.product.id)">×</button>
         </div>
-        <div class="cart-item-price">
-          <span>${{ item.product.salePrice * item.quantity }}</span>
-          <button (click)="removeFromCart(item.product.id)">×</button>
+        <div class="cart-item-controls">
+          <div class="qty-stepper">
+            <button type="button" class="qty-btn" [attr.aria-label]="'Restar una unidad de ' + item.product.name" [attr.aria-disabled]="item.quantity <= 1" (click)="decreaseQuantity(item)">−</button>
+            <input #qtyInput type="number" class="qty-input" min="1" max="99999" step="1" inputmode="numeric"
+                   [value]="item.quantity"
+                   [attr.aria-label]="'Cantidad de ' + item.product.name"
+                   (input)="onQuantityInput(item, qtyInput.value)"
+                   (blur)="onQuantityBlur(item, qtyInput)" />
+            <button type="button" class="qty-btn" [attr.aria-label]="'Sumar una unidad de ' + item.product.name" (click)="increaseQuantity(item)">+</button>
+          </div>
+          <span class="line-total">${{ item.product.salePrice * item.quantity }}</span>
+        </div>
+        <div class="stock-notice-region" role="status" aria-live="polite">
+          <p *ngIf="isShortOfStock(item)" class="stock-notice">{{ getStockShortageNotice(item) }}</p>
         </div>
       </div>
     </div>
@@ -44,7 +55,8 @@
         </div>
         <p class="product-name">{{ product.name }}</p>
         <p class="product-price">${{ product.salePrice }}</p>
-        <p class="product-stock" [ngClass]="getStockStatus(product.id)">Stock: {{ getStockQuantity(product.id) }}</p>
+        <p *ngIf="!isOutOfStock(product.id)" class="product-stock" [ngClass]="getStockStatus(product.id)">Stock: {{ getStockQuantity(product.id) }}</p>
+        <p *ngIf="isOutOfStock(product.id)" class="product-stock out-of-stock">Sin stock: tomar pedido</p>
       </div>
     </div>
   </div>

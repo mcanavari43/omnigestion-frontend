@@ -20,6 +20,12 @@ describe('Pos', () => {
     await fixture.whenStable();
   });
 
+  // Tests run without zone.js: direct state changes must mark the view dirty before rendering.
+  function refresh() {
+    fixture.componentRef.changeDetectorRef.markForCheck();
+    fixture.detectChanges();
+  }
+
   it('should create', () => {
     expect(component).toBeTruthy();
   });
@@ -37,5 +43,108 @@ describe('Pos', () => {
     component.cart = [];
 
     expect(component.getTotal()).toBe(0);
+  });
+
+  describe('cart quantity controls', () => {
+    const bisagra = { id: 1, name: 'Bisagra', salePrice: 100 } as any;
+
+    function setStock(productId: number, currentQuantity: number) {
+      component.stockMap.set(productId, { id: productId, productId, productName: '', currentQuantity, minimumQuantity: 0 });
+      component.stockLoaded = true;
+    }
+
+    function render() {
+      refresh();
+      return fixture.nativeElement as HTMLElement;
+    }
+
+    beforeEach(() => {
+      localStorage.removeItem('pos_cart');
+      component.cart = [{ product: bisagra, quantity: 1 }];
+    });
+
+    it('updates the line and the total when a quantity is typed', () => {
+      setStock(1, 500);
+      const el = render();
+      const input = el.querySelector<HTMLInputElement>('input[aria-label="Cantidad de Bisagra"]')!;
+
+      input.value = '100';
+      input.dispatchEvent(new Event('input'));
+      refresh();
+
+      expect(component.cart[0].quantity).toBe(100);
+      expect(component.getTotal()).toBe(10000);
+      expect(el.querySelector('.line-total')!.textContent).toContain('10000');
+    });
+
+    it('ignores non-integer or below-one typed values and restores them on blur', () => {
+      const el = render();
+      const input = el.querySelector<HTMLInputElement>('input[aria-label="Cantidad de Bisagra"]')!;
+
+      input.value = '0';
+      input.dispatchEvent(new Event('input'));
+      input.value = '2.5';
+      input.dispatchEvent(new Event('input'));
+      expect(component.cart[0].quantity).toBe(1);
+
+      input.dispatchEvent(new Event('blur'));
+      expect(input.value).toBe('1');
+    });
+
+    it('increments with + and never goes below 1 with -', () => {
+      const el = render();
+      const minus = el.querySelector<HTMLButtonElement>('button[aria-label="Restar una unidad de Bisagra"]')!;
+      const plus = el.querySelector<HTMLButtonElement>('button[aria-label="Sumar una unidad de Bisagra"]')!;
+
+      plus.click();
+      expect(component.cart[0].quantity).toBe(2);
+
+      minus.click();
+      minus.click();
+      minus.click();
+      expect(component.cart[0].quantity).toBe(1);
+    });
+
+    it('shows the shortage notice only when quantity exceeds available stock', () => {
+      setStock(1, 3);
+      component.cart[0].quantity = 3;
+      let el = render();
+      expect(el.querySelector('.stock-notice')).toBeNull();
+      expect(el.querySelector('.stock-notice-region')!.getAttribute('aria-live')).toBe('polite');
+
+      component.increaseQuantity(component.cart[0]);
+      el = render();
+      expect(el.querySelector('.stock-notice')!.textContent).toContain(
+        'Hay 3 disponibles. Cargá todo lo que pide el cliente: lo que falte queda como pedido pendiente.'
+      );
+    });
+
+    it('uses the "no stock" wording when available stock is 0', () => {
+      setStock(1, 0);
+      const el = render();
+      expect(el.querySelector('.stock-notice')!.textContent).toContain(
+        'No hay stock. Cargá todo lo que pide el cliente: lo que falte queda como pedido pendiente.'
+      );
+    });
+  });
+
+  describe('product grid', () => {
+    it('labels a 0-stock product and still adds it to the cart on click', () => {
+      localStorage.removeItem('pos_cart');
+      component.cart = [];
+      component.products = [{ id: 7, name: 'Candado', salePrice: 250 } as any];
+      component.stockMap.set(7, { id: 7, productId: 7, productName: 'Candado', currentQuantity: 0, minimumQuantity: 1 });
+      component.stockLoaded = true;
+      refresh();
+      const el = fixture.nativeElement as HTMLElement;
+
+      const tile = el.querySelector<HTMLElement>('.product-tile')!;
+      expect(tile.textContent).toContain('Sin stock: tomar pedido');
+
+      tile.click();
+      refresh();
+      expect(component.cart).toEqual([{ product: component.products[0], quantity: 1 }]);
+      expect(el.querySelector('.stock-notice')!.textContent).toContain('No hay stock.');
+    });
   });
 });

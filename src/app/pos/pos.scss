@@ -76,15 +76,14 @@ select {
     padding: 8px 10px;
     margin-bottom: 8px;
     display: flex;
-    justify-content: space-between;
-    align-items: center;
+    flex-direction: column;
+    gap: 6px;
     font-size: 13px;
 
     .cart-item-info {
       display: flex;
       align-items: center;
       gap: 6px;
-      flex: 1;
       min-width: 0;
 
       .cart-item-image {
@@ -109,12 +108,6 @@ select {
         }
       }
 
-      .qty {
-        font-weight: 700;
-        color: #2e3192;
-        margin-right: 4px;
-      }
-
       .name {
         overflow: hidden;
         text-overflow: ellipsis;
@@ -122,22 +115,92 @@ select {
         flex: 1;
         min-width: 0;
       }
-    }
 
-    .cart-item-price {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-shrink: 0;
-
-      button {
+      .remove-btn {
+        min-width: 32px;
+        min-height: 32px;
         background: none;
         border: none;
-        color: #d32f2f;
-        font-size: 16px;
+        border-radius: 4px;
+        color: #c62828;
+        font-size: 18px;
         cursor: pointer;
         line-height: 1;
+        flex-shrink: 0;
       }
+    }
+
+    .cart-item-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .qty-stepper {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .qty-btn {
+      width: 44px;
+      height: 44px;
+      border: 1px solid #2e3192;
+      border-radius: 6px;
+      background: white;
+      color: #2e3192;
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1;
+      cursor: pointer;
+
+      &[aria-disabled="true"] {
+        border-color: #767676;
+        color: #767676;
+        cursor: not-allowed;
+      }
+    }
+
+    .qty-input {
+      width: 56px;
+      height: 44px;
+      box-sizing: border-box;
+      border: 1px solid #767676;
+      border-radius: 6px;
+      text-align: center;
+      font-size: 15px;
+      font-weight: 700;
+      color: #2e3192;
+      -moz-appearance: textfield;
+
+      &::-webkit-outer-spin-button,
+      &::-webkit-inner-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+      }
+    }
+
+    .qty-btn:focus-visible,
+    .qty-input:focus-visible,
+    .remove-btn:focus-visible {
+      outline: 2px solid #2e3192;
+      outline-offset: 2px;
+    }
+
+    .line-total {
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .stock-notice {
+      margin: 0;
+      padding: 6px 8px;
+      border-left: 3px solid #b45309;
+      background: #fff7e6;
+      color: #7a3e00;
+      font-size: 12px;
+      line-height: 1.4;
     }
   }
 
@@ -369,6 +432,10 @@ select {
 
   &.ok {
     color: #43a047;
+  }
+
+  &.out-of-stock {
+    color: #b71c1c;
   }
 }
 

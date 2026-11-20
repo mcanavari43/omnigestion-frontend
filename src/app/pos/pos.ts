@@ -11,6 +11,9 @@ interface CartItem {
   quantity: number;
 }
 
+// Upper bound for a typed cart quantity; keeps totals sane and fits the backend Integer.
+const MAX_CART_QUANTITY = 99999;
+
 @Component({
   selector: 'app-pos',
   imports: [CommonModule, FormsModule],
@@ -30,6 +33,7 @@ export class Pos implements OnInit {
   estimatedArrivalDate = '';
   paymentMethod = 'cash';
   searchTerm = '';
+  stockLoaded = false;
 
   quickAdjustProduct: Product | null = null;
   quickAdjustQuantity = 0;
@@ -63,6 +67,7 @@ export class Pos implements OnInit {
         this.stockService.getAll().subscribe({
           next: (stockList) => {
             stockList.forEach(s => this.stockMap.set(s.productId, s));
+            this.stockLoaded = true;
             this.cdr.detectChanges();
           }
         });
@@ -93,6 +98,46 @@ export class Pos implements OnInit {
       this.cart.push({ product, quantity: 1 });
     }
     this.saveCartToStorage();
+  }
+
+  increaseQuantity(item: CartItem) {
+    item.quantity++;
+    this.saveCartToStorage();
+  }
+
+  decreaseQuantity(item: CartItem) {
+    if (item.quantity <= 1) return;
+    item.quantity--;
+    this.saveCartToStorage();
+  }
+
+  /** Applies a typed quantity only when it is a whole number >= 1; otherwise waits for blur. */
+  onQuantityInput(item: CartItem, rawValue: string) {
+    const quantity = Number(rawValue);
+    if (rawValue.trim() === '' || !Number.isInteger(quantity) || quantity < 1 || quantity > MAX_CART_QUANTITY) return;
+    item.quantity = quantity;
+    this.saveCartToStorage();
+  }
+
+  /** Restores the field to the last valid quantity when the typed value was left invalid. */
+  onQuantityBlur(item: CartItem, input: HTMLInputElement) {
+    input.value = String(item.quantity);
+  }
+
+  isShortOfStock(item: CartItem): boolean {
+    return this.stockLoaded && !this.hasStock(item.product.id, item.quantity);
+  }
+
+  getStockShortageNotice(item: CartItem): string {
+    const available = this.getStockQuantity(item.product.id);
+    const availability = available <= 0
+      ? 'No hay stock.'
+      : `Hay ${available} ${available === 1 ? 'disponible' : 'disponibles'}.`;
+    return `${availability} Cargá todo lo que pide el cliente: lo que falte queda como pedido pendiente.`;
+  }
+
+  isOutOfStock(productId: number): boolean {
+    return this.stockLoaded && this.getStockQuantity(productId) <= 0;
   }
 
   removeFromCart(productId: number) {
