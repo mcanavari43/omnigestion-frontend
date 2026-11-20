@@ -1,12 +1,13 @@
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { SaleService, PendingOrder } from '../core/sale';
+import { PaymentMethodCode } from '../core/payment-method';
+import { PaymentMethodSelector } from '../payment-method-selector/payment-method-selector';
 
 @Component({
   selector: 'app-pending-orders',
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, PaymentMethodSelector],
   templateUrl: './pending-orders.html',
   styleUrl: './pending-orders.scss'
 })
@@ -14,7 +15,7 @@ export class PendingOrders implements OnInit {
 
   orders: PendingOrder[] = [];
   orderToDeliver: PendingOrder | null = null;
-  deliverPaymentMethod = 'cash';
+  deliverPaymentMethod: PaymentMethodCode | null = 'cash';
 
   constructor(
     private saleService: SaleService,
@@ -51,7 +52,7 @@ export class PendingOrders implements OnInit {
   }
 
   confirmDeliver() {
-    if (!this.orderToDeliver) return;
+    if (!this.orderToDeliver || !this.deliverPaymentMethod) return;
 
     this.saleService.markAsDelivered(this.orderToDeliver.id, this.deliverPaymentMethod).subscribe({
       next: (sale) => {

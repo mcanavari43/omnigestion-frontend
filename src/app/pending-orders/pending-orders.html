@@ -38,15 +38,11 @@
       <h3>Confirmar Entrega</h3>
       <p>{{ orderToDeliver?.productName }} — {{ orderToDeliver?.customerName }}</p>
 
-      <label>Método de pago</label>
-      <select [(ngModel)]="deliverPaymentMethod">
-        <option value="cash">Efectivo</option>
-        <option value="card">Tarjeta</option>
-      </select>
+      <app-payment-method-selector [(value)]="deliverPaymentMethod" />
 
       <div class="modal-actions">
         <button (click)="closeDeliverModal()">Cancelar</button>
-        <button (click)="confirmDeliver()">Confirmar entrega</button>
+        <button (click)="confirmDeliver()" [disabled]="!deliverPaymentMethod">Confirmar entrega</button>
       </div>
     </div>
   </div>
