@@ -1,3 +1,11 @@
+// Sticky goes on the host: the inner nav has no room to stick inside an element of its own height.
+:host {
+  display: block;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
 .navbar {
   background-color: #2e3192;
   display: flex;
