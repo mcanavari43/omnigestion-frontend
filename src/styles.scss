@@ -8,6 +8,11 @@ html, body {
   width: 100%;
   min-height: 100vh;
   font-family: Arial, sans-serif;
+  // The UI is designed for a light background; set it explicitly so a browser in dark mode
+  // does not paint the gaps between cards black.
+  color-scheme: light;
+  background: #ffffff;
+  color: #222222;
 }
 
 app-root {

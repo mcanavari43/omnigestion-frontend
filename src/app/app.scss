@@ -4,6 +4,9 @@
 }
 
 .app-footer {
+  // Fixed height so full-height screens can reserve exactly this space (see --footer-height in POS).
+  box-sizing: border-box;
+  height: var(--footer-height, 36px);
   position: fixed;
   bottom: 0;
   left: 0;
