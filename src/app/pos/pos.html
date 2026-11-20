@@ -2,6 +2,11 @@
   <div class="cart">
     <h3>Venta actual</h3>
 
+    <p *ngIf="cashSession" class="cash-status">
+      Caja abierta desde {{ formatCashTime(cashSession.openedAt) }}
+      <a routerLink="/cash">Ver caja</a>
+    </p>
+
     <div class="cart-items">
       <div *ngFor="let item of cart" class="cart-item">
         <div class="cart-item-info">
@@ -36,9 +41,16 @@
       <span>${{ getTotal() }}</span>
     </div>
 
-    <app-payment-method-selector [(value)]="paymentMethod" />
+    <ng-container *ngIf="cashSession">
+      <app-payment-method-selector [(value)]="paymentMethod" />
 
-    <button class="confirm-btn" (click)="confirmSale()" [disabled]="cart.length === 0 || !paymentMethod">Confirmar venta</button>
+      <button class="confirm-btn" (click)="confirmSale()" [disabled]="cart.length === 0 || !paymentMethod">Confirmar venta</button>
+    </ng-container>
+
+    <app-cash-open-form *ngIf="cashChecked && !cashSession" idPrefix="pos-cash-open" (opened)="onCashOpened($event)" />
+    <p *ngIf="!cashChecked" class="cash-loading">Verificando la caja…</p>
+
+    <p class="sale-error" role="status" aria-live="polite">{{ saleError }}</p>
   </div>
 
   <div class="product-grid-container">

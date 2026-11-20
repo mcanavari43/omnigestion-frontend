@@ -1,12 +1,14 @@
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { ProductService, Product } from '../core/product';
 import { SaleService, SaleItem } from '../core/sale';
 import { StockService, Stock } from '../core/stock';
 import { PaymentMethodCode } from '../core/payment-method';
 import { PaymentMethodSelector } from '../payment-method-selector/payment-method-selector';
+import { CashService, CashSession, CASH_CLOSED_MESSAGE, formatCashTime } from '../core/cash';
+import { CashOpenForm } from '../cash-open-form/cash-open-form';
 
 interface CartItem {
   product: Product;
@@ -19,7 +21,7 @@ const MAX_CART_QUANTITY = 99999;
 import { POS_CART_KEY } from '../core/auth';
 @Component({
   selector: 'app-pos',
-  imports: [CommonModule, FormsModule, PaymentMethodSelector],
+  imports: [CommonModule, FormsModule, RouterLink, PaymentMethodSelector, CashOpenForm],
   templateUrl: './pos.html',
   styleUrl: './pos.scss'
 })
@@ -44,17 +46,58 @@ export class Pos implements OnInit {
   showQuickAdjust = false;
   quickAdjustError = '';
 
+  // Selling needs the user's register open; null while closed or not loaded yet.
+  cashSession: CashSession | null = null;
+  cashChecked = false;
+  saleError = '';
+  readonly formatCashTime = formatCashTime;
+
   constructor(
     private productService: ProductService,
     private saleService: SaleService,
     private stockService: StockService,
     private cdr: ChangeDetectorRef,
-    private router: Router
+    private router: Router,
+    private cashService: CashService
   ) { }
 
   ngOnInit() {
     this.loadCartFromStorage();
     this.loadProducts();
+    this.loadCashSession();
+  }
+
+  loadCashSession() {
+    this.cashService.getCurrent().subscribe({
+      next: (session) => {
+        this.cashSession = session;
+        this.cashChecked = true;
+        this.cdr.detectChanges();
+      },
+      error: () => {
+        this.cashSession = null;
+        this.cashChecked = true;
+        this.cdr.detectChanges();
+      }
+    });
+  }
+
+  onCashOpened(session: CashSession) {
+    this.cashSession = session;
+    this.cashChecked = true;
+    this.saleError = '';
+    this.cdr.detectChanges();
+  }
+
+  /** Shows the backend reason; if the register was closed meanwhile, falls back to the open form. */
+  private handleSaleError(err: { error?: { message?: string } }) {
+    const message = err.error?.message || 'No se pudo registrar la venta.';
+    if (message === CASH_CLOSED_MESSAGE) {
+      this.cashSession = null;
+      this.closePendingOrderForm();
+    }
+    this.saleError = message;
+    this.cdr.detectChanges();
   }
 
   get filteredProducts(): Product[] {
@@ -164,7 +207,8 @@ export class Pos implements OnInit {
   }
 
   confirmSale() {
-    if (!this.paymentMethod) return;
+    if (!this.cashSession || !this.paymentMethod) return;
+    this.saleError = '';
 
     const itemsWithoutStock = this.cart.filter(item => !this.hasStock(item.product.id, item.quantity));
 
@@ -225,7 +269,7 @@ export class Pos implements OnInit {
   }
 
   confirmMultiPendingOrder() {
-    if (!this.paymentMethod) return;
+    if (!this.cashSession || !this.paymentMethod) return;
 
     const pendingSaleItems: SaleItem[] = this.pendingCartItems.map(cartItem => ({
       productId: cartItem.product.id,
@@ -256,12 +300,13 @@ export class Pos implements OnInit {
         } else {
           this.router.navigate(['/pending-orders']);
         }
-      }
+      },
+      error: (err) => this.handleSaleError(err)
     });
   }
 
   private submitSale(items: CartItem[]) {
-    if (!this.paymentMethod) return;
+    if (!this.cashSession || !this.paymentMethod) return;
 
     const saleItems: SaleItem[] = items.map(item => ({
       productId: item.product.id,
@@ -280,7 +325,10 @@ export class Pos implements OnInit {
           this.router.navigate(['/pending-orders']);
         }
       },
-      error: (err) => console.error('Error al crear venta:', err)
+      error: (err) => {
+        console.error('Error al crear venta:', err);
+        this.handleSaleError(err);
+      }
     });
   }
 

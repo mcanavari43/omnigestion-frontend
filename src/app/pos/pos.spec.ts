@@ -1,12 +1,19 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { provideRouter } from '@angular/router';
 
-import { EMPTY } from 'rxjs';
+import { EMPTY, throwError } from 'rxjs';
 
 import { Pos } from './pos';
 import { SaleService } from '../core/sale';
+import { CashSession } from '../core/cash';
+
+const OPEN_SESSION: CashSession = {
+  id: 1, userId: 1, userName: 'Ana', status: 'open', openedAt: '2026-11-20T09:05:00', closedAt: null,
+  openingAmount: 1000, totals: { cash: 0, debit: 0, credit: 0, transfer: 0, mercadopago: 0 },
+  salesCount: 0, expectedCash: 1000, countedCash: null, difference: null, notes: null
+};
 
 describe('Pos', () => {
   let component: Pos;
@@ -157,6 +164,8 @@ describe('Pos', () => {
       component.cart = [{ product: { id: 1, name: 'Bisagra', salePrice: 100 } as any, quantity: 1 }];
       component.stockMap.set(1, { id: 1, productId: 1, productName: 'Bisagra', currentQuantity: 10, minimumQuantity: 0 });
       component.stockLoaded = true;
+      component.cashSession = OPEN_SESSION;
+      component.cashChecked = true;
     });
 
     it('starts on Efectivo, so a cash sale needs no extra click', () => {
@@ -202,6 +211,70 @@ describe('Pos', () => {
       refresh();
       expect(component.cart).toEqual([{ product: component.products[0], quantity: 1 }]);
       expect(el.querySelector('.stock-notice')!.textContent).toContain('No hay stock.');
+    });
+  });
+
+  describe('cash register', () => {
+    let httpMock: HttpTestingController;
+
+    beforeEach(() => {
+      localStorage.removeItem('pos_cart');
+      httpMock = TestBed.inject(HttpTestingController);
+      component.cart = [{ product: { id: 1, name: 'Bisagra', salePrice: 100 } as any, quantity: 1 }];
+      component.stockMap.set(1, { id: 1, productId: 1, productName: 'Bisagra', currentQuantity: 10, minimumQuantity: 0 });
+      component.stockLoaded = true;
+    });
+
+    function answerCurrent(body: CashSession | null) {
+      refresh();
+      httpMock.match('/api/cash/current').forEach(req => req.flush(body, body ? {} : { status: 204, statusText: 'No Content' }));
+      refresh();
+      return fixture.nativeElement as HTMLElement;
+    }
+
+    it('blocks the sale while the register is closed and opens it with the opening amount', () => {
+      const createSale = vi.spyOn(TestBed.inject(SaleService), 'createSale').mockReturnValue(EMPTY);
+      const el = answerCurrent(null);
+
+      expect(el.textContent).toContain('La caja está cerrada');
+      expect(el.querySelector('.confirm-btn')).toBeNull();
+      component.confirmSale();
+      expect(createSale).not.toHaveBeenCalled();
+
+      const input = el.querySelector<HTMLInputElement>('#pos-cash-open-amount')!;
+      expect(el.querySelector('label[for="pos-cash-open-amount"]')!.textContent).toContain('Monto inicial');
+      input.value = '1000';
+      input.dispatchEvent(new Event('input'));
+      Array.from(el.querySelectorAll('button')).find(b => b.textContent!.includes('Abrir caja'))!.click();
+
+      const openReq = httpMock.expectOne('/api/cash/open');
+      expect(openReq.request.method).toBe('POST');
+      expect(openReq.request.body).toEqual({ openingAmount: 1000 });
+      openReq.flush(OPEN_SESSION);
+      refresh();
+
+      expect(el.textContent).not.toContain('La caja está cerrada');
+      expect(el.querySelector('.cash-status')!.textContent).toContain('Caja abierta desde 09:05');
+      expect(el.querySelector('.cash-status a')!.getAttribute('href')).toBe('/cash');
+      el.querySelector<HTMLButtonElement>('.confirm-btn')!.click();
+      expect(createSale).toHaveBeenCalledWith([{ productId: 1, quantity: 1 }], 'cash');
+    });
+
+    it('shows the backend message and the open form when the register was closed meanwhile', () => {
+      vi.spyOn(TestBed.inject(SaleService), 'createSale').mockReturnValue(
+        throwError(() => ({ error: { message: 'Abrí la caja antes de vender' } }))
+      );
+      vi.spyOn(console, 'error').mockImplementation(() => undefined);
+      const el = answerCurrent(OPEN_SESSION);
+
+      el.querySelector<HTMLButtonElement>('.confirm-btn')!.click();
+      refresh();
+
+      const message = el.querySelector('.sale-error')!;
+      expect(message.textContent).toContain('Abrí la caja antes de vender');
+      expect(message.getAttribute('aria-live')).toBe('polite');
+      expect(el.textContent).toContain('La caja está cerrada');
+      expect(el.querySelector('.confirm-btn')).toBeNull();
     });
   });
 });

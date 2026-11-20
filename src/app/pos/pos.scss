@@ -1,6 +1,7 @@
 .pos-container {
   display: flex;
-  height: calc(100vh - 60px);
+  // Fill the space between the sticky navbar and the fixed footer, whatever their real height.
+  height: calc(100vh - var(--navbar-height, 64px) - var(--footer-height, 36px));
   background-color: #f5f5f5;
 }
 
@@ -65,8 +66,14 @@ select {
     margin-bottom: 16px;
   }
 
+  // Only the item list may shrink (it scrolls); totals, payment and the confirm button keep their size.
+  > :not(.cart-items) {
+    flex-shrink: 0;
+  }
+
   .cart-items {
     flex: 1;
+    min-height: 0; // lets the cart list scroll instead of squeezing the payment block
     overflow-y: auto;
   }
 
@@ -220,7 +227,38 @@ select {
     border-top: 2px solid #ccc;
   }
 
+  .cash-status {
+    margin: 0 0 12px;
+    font-size: 12px;
+    color: #1b5e20;
+    font-weight: 600;
+
+    a {
+      display: inline-block;
+      min-height: 24px;
+      margin-left: 6px;
+      color: #2e3192;
+    }
+  }
+
+  .cash-loading {
+    font-size: 12px;
+    color: #444;
+  }
+
+  .sale-error {
+    margin: 8px 0 0;
+    font-size: 12px;
+    color: #b71c1c;
+    font-weight: 600;
+
+    &:empty {
+      margin: 0;
+    }
+  }
+
   .confirm-btn {
+    flex-shrink: 0;
     padding: 14px;
     background-color: #2e3192;
     color: white;
