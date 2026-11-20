@@ -1,5 +1,5 @@
 <div class="products-container">
-  <h2>Productos</h2>
+  <h2>Productos y stock</h2>
   <input type="text" placeholder="Buscar producto..." [(ngModel)]="searchTerm" class="search-box" />
   <button (click)="openForm()">+Agregar producto</button>
 
@@ -31,9 +31,10 @@
         </span>
       </td>
       <td>
-        <button (click)="openAdjustModal(product)">Ajustar Stock</button>
-        <button (click)="openEditForm(product)">Editar</button>
-        <button (click)="openDeleteModal(product)">Eliminar</button>
+        <button class="btn-receive" (click)="openReceiveGoodsModal(product)">Ingresar mercadería</button>
+        <button class="btn-adjust" (click)="openAdjustModal(product)">Ajustar Stock</button>
+        <button class="btn-edit" (click)="openEditForm(product)">Editar</button>
+        <button class="btn-delete" (click)="openDeleteModal(product)">Eliminar</button>
       </td>
     </tr>
     </tbody>

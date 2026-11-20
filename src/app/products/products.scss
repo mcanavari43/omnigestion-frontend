@@ -196,7 +196,10 @@ td button {
   cursor: pointer;
   margin-right: 4px;
 
-  &:nth-of-type(1) { background-color: #2e3192; }
-  &:nth-of-type(2) { background-color: #f57c00; }
-  &:nth-of-type(3) { background-color: #d32f2f; }
+  margin-bottom: 4px;
+
+  &.btn-receive { background-color: #2e7d32; }
+  &.btn-adjust { background-color: #2e3192; }
+  &.btn-edit { background-color: #f57c00; }
+  &.btn-delete { background-color: #d32f2f; }
 }

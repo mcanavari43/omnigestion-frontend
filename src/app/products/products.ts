@@ -202,6 +202,12 @@ export class Products implements OnInit {
     this.formError = '';
   }
 
+  /** Shortcut for receiving goods: same adjust dialog, movement type preselected to "in". */
+  openReceiveGoodsModal(product: Product) {
+    this.openAdjustModal(product);
+    this.adjustType = 'in';
+  }
+
   closeAdjustModal() {
     this.stockToAdjust = null;
   }
