@@ -26,6 +26,7 @@
         </div>
         <div class="stock-notice-region" role="status" aria-live="polite">
           <p *ngIf="isShortOfStock(item)" class="stock-notice">{{ getStockShortageNotice(item) }}</p>
+          <p *ngIf="isAtStockLimit(item)" class="stock-notice stock-notice--info">{{ getStockLimitNotice(item) }}</p>
         </div>
       </div>
     </div>

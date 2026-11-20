@@ -136,6 +136,17 @@ export class Pos implements OnInit {
     return `${availability} Cargá todo lo que pide el cliente: lo que falte queda como pedido pendiente.`;
   }
 
+  /** True when the line holds exactly all the available stock: the moment a seller would stop adding. */
+  isAtStockLimit(item: CartItem): boolean {
+    const available = this.getStockQuantity(item.product.id);
+    return this.stockLoaded && available > 0 && item.quantity === available;
+  }
+
+  getStockLimitNotice(item: CartItem): string {
+    const available = this.getStockQuantity(item.product.id);
+    return `Es todo el stock disponible (${available}). Si el cliente quiere más, seguí sumando: lo que falte queda como pedido pendiente.`;
+  }
+
   isOutOfStock(productId: number): boolean {
     return this.stockLoaded && this.getStockQuantity(productId) <= 0;
   }

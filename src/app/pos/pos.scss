@@ -201,6 +201,13 @@ select {
       color: #7a3e00;
       font-size: 12px;
       line-height: 1.4;
+
+      // Informational variant: shown at the stock limit, before anything is short.
+      &--info {
+        border-left-color: #1d4ed8;
+        background: #eef4ff;
+        color: #1e3a8a;
+      }
     }
   }
 

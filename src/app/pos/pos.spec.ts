@@ -105,15 +105,29 @@ describe('Pos', () => {
       expect(component.cart[0].quantity).toBe(1);
     });
 
+    it('shows no notice while there is spare stock', () => {
+      setStock(1, 3);
+      component.cart[0].quantity = 2;
+      const el = render();
+      expect(el.querySelector('.stock-notice')).toBeNull();
+      expect(el.querySelector('.stock-notice-region')!.getAttribute('aria-live')).toBe('polite');
+    });
+
+    it('tells the seller to keep adding when the line reaches all the available stock', () => {
+      setStock(1, 3);
+      component.cart[0].quantity = 3;
+      const el = render();
+      expect(el.querySelector('.stock-notice--info')!.textContent).toContain(
+        'Es todo el stock disponible (3). Si el cliente quiere más, seguí sumando: lo que falte queda como pedido pendiente.'
+      );
+    });
+
     it('shows the shortage notice only when quantity exceeds available stock', () => {
       setStock(1, 3);
       component.cart[0].quantity = 3;
-      let el = render();
-      expect(el.querySelector('.stock-notice')).toBeNull();
-      expect(el.querySelector('.stock-notice-region')!.getAttribute('aria-live')).toBe('polite');
-
       component.increaseQuantity(component.cart[0]);
-      el = render();
+      const el = render();
+      expect(el.querySelector('.stock-notice--info')).toBeNull();
       expect(el.querySelector('.stock-notice')!.textContent).toContain(
         'Hay 3 disponibles. Cargá todo lo que pide el cliente: lo que falte queda como pedido pendiente.'
       );
