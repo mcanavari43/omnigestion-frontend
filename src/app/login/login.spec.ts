@@ -41,6 +41,16 @@ describe('Login', () => {
     expect(router.navigate).toHaveBeenCalledWith(['/products']);
   });
 
+  it('logs in when the form is submitted, as pressing Enter does', async () => {
+    auth.isOwner.mockReturnValue(false);
+    await fixture.whenStable();
+    const form: HTMLFormElement = fixture.nativeElement.querySelector('form');
+
+    form.dispatchEvent(new Event('submit'));
+
+    expect(auth.login).toHaveBeenCalled();
+  });
+
   it('sends an employee to billing after login', () => {
     auth.isOwner.mockReturnValue(false);
 

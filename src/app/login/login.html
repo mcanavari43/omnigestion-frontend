@@ -1,11 +1,14 @@
 <div class="login-container">
-  <div class="login-card">
+  <!-- A real form so pressing Enter in either field submits the login. -->
+  <form class="login-card" (ngSubmit)="onLogin()">
     <h2>OmniGestion Edge</h2>
 
-    <input type="text" placeholder="Usuario" [(ngModel)]="username" />
-    <input type="password" placeholder="Contraseña" [(ngModel)]="password" />
+    <input type="text" name="username" placeholder="Usuario" aria-label="Usuario"
+           autocomplete="username" [(ngModel)]="username" />
+    <input type="password" name="password" placeholder="Contraseña" aria-label="Contraseña"
+           autocomplete="current-password" [(ngModel)]="password" />
 
-    <button (click)="onLogin()">Login</button>
-    <p *ngIf="errorMessage" class="error">{{ errorMessage }}</p>
-  </div>
+    <button type="submit">Login</button>
+    <p *ngIf="errorMessage" class="error" role="alert">{{ errorMessage }}</p>
+  </form>
 </div>
