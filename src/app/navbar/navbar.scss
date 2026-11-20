@@ -11,26 +11,59 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 12px 24px;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 10px 20px;
   color: white;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
 
   .brand {
-    font-weight: 600;
-    font-size: 14px;
+    font-weight: 700;
+    font-size: 15px;
+    white-space: nowrap;
   }
 
+  // Each section is a large tab with an icon, so the menu reads as buttons rather than a thin line of text.
   .nav-links {
     display: flex;
-    gap: 24px;
+    flex-wrap: wrap;
+    gap: 8px;
 
     a {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 8px 14px;
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.12);
       color: white;
       text-decoration: none;
-      font-size: 13px;
-      font-weight: 500;
+      font-size: 15px;
+      font-weight: 600;
+      transition: background-color 0.15s, border-color 0.15s;
+
+      .icon {
+        font-size: 18px;
+        line-height: 1;
+      }
 
       &:hover {
-        text-decoration: underline;
+        background: rgba(255, 255, 255, 0.24);
+        border-color: rgba(255, 255, 255, 0.7);
+      }
+
+      &:focus-visible {
+        outline: 3px solid #fbbf24;
+        outline-offset: 2px;
+      }
+
+      // The current section is white with blue text, so the user always sees where they are.
+      &.active {
+        background: white;
+        border-color: white;
+        color: #2e3192;
       }
     }
   }
@@ -39,15 +72,27 @@
     display: flex;
     align-items: center;
     gap: 12px;
-    font-size: 13px;
+    font-size: 14px;
 
     button {
+      min-height: 36px;
+      padding: 6px 12px;
+      border: 2px solid rgba(255, 255, 255, 0.6);
+      border-radius: 8px;
       background: none;
-      border: none;
       color: white;
-      font-size: 13px;
+      font-size: 14px;
+      font-weight: 600;
       cursor: pointer;
-      text-decoration: underline;
+
+      &:hover {
+        background: rgba(255, 255, 255, 0.15);
+      }
+
+      &:focus-visible {
+        outline: 3px solid #fbbf24;
+        outline-offset: 2px;
+      }
     }
   }
 }

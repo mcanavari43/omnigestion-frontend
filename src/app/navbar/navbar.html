@@ -1,17 +1,33 @@
-<nav class="navbar">
+<nav class="navbar" aria-label="Menú principal">
   <span class="brand">OmniGestion Edge</span>
 
+  <!-- Big, labelled tabs: in usability tests people did not notice the old thin text links. -->
   <div class="nav-links">
-    <a routerLink="/products">Productos y stock</a>
-    <a routerLink="/pos">Facturación</a>
-    <a routerLink="/pending-orders">Pedidos pendientes</a>
-    <a routerLink="/sales-history">Ventas del día</a>
-    <a *ngIf="auth.isOwner()" routerLink="/expenses">Gastos</a>
-    <a *ngIf="auth.isOwner()" routerLink="/users">Usuarios</a>
+    <a routerLink="/pos" routerLinkActive="active" ariaCurrentWhenActive="page">
+      <span class="icon" aria-hidden="true">🧾</span><span class="label">Facturación</span>
+    </a>
+    <a routerLink="/products" routerLinkActive="active" ariaCurrentWhenActive="page">
+      <span class="icon" aria-hidden="true">📦</span><span class="label">Productos y stock</span>
+    </a>
+    <a routerLink="/pending-orders" routerLinkActive="active" ariaCurrentWhenActive="page">
+      <span class="icon" aria-hidden="true">⏳</span><span class="label">Pedidos pendientes</span>
+    </a>
+    <a *ngIf="canUseCash()" routerLink="/cash" routerLinkActive="active" ariaCurrentWhenActive="page">
+      <span class="icon" aria-hidden="true">💰</span><span class="label">Caja</span>
+    </a>
+    <a routerLink="/sales-history" routerLinkActive="active" ariaCurrentWhenActive="page">
+      <span class="icon" aria-hidden="true">📊</span><span class="label">Ventas del día</span>
+    </a>
+    <a *ngIf="auth.isOwner()" routerLink="/expenses" routerLinkActive="active" ariaCurrentWhenActive="page">
+      <span class="icon" aria-hidden="true">💸</span><span class="label">Gastos</span>
+    </a>
+    <a *ngIf="auth.isOwner()" routerLink="/users" routerLinkActive="active" ariaCurrentWhenActive="page">
+      <span class="icon" aria-hidden="true">👥</span><span class="label">Usuarios</span>
+    </a>
   </div>
 
   <div class="nav-user">
     <span>{{ auth.currentUser?.name }}</span>
-    <button (click)="logout()">Salir</button>
+    <button type="button" (click)="logout()">Salir</button>
   </div>
 </nav>
