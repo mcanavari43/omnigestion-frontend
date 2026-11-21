@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { ProductService, Product } from '../core/product';
 import { StockService, Stock } from '../core/stock';
 import { FormsModule } from '@angular/forms';
+import { Auth } from '../core/auth';
 
 @Component({
   selector: 'app-products',
@@ -21,8 +22,27 @@ export class Products implements OnInit {
   constructor(
     private productService: ProductService,
     private stockService: StockService,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    private auth: Auth
   ) { }
+
+  /** Creating, editing and deleting products (product.edit). */
+  canEditProducts(): boolean {
+    return this.auth.hasPermission('product.edit');
+  }
+
+  /** Receiving goods from a supplier: a stock income (stock.adjust). */
+  canReceiveGoods(): boolean {
+    return this.auth.hasPermission('stock.adjust');
+  }
+
+  /**
+   * Any other stock movement (outflows, corrections) is reserved to the owner: an employee must
+   * register sales in Facturación so they are charged and recorded (usability finding UX-03).
+   */
+  canAdjustStock(): boolean {
+    return this.auth.isOwner();
+  }
 
   ngOnInit() {
     this.loadData();
@@ -190,12 +210,14 @@ export class Products implements OnInit {
   }
 
   stockToAdjust: Product | null = null;
+  receivingGoods = false;
   adjustType = 'in';
   adjustQuantity = 0;
   adjustReason = '';
 
   openAdjustModal(product: Product) {
     this.stockToAdjust = product;
+    this.receivingGoods = false;
     this.adjustType = 'in';
     this.adjustQuantity = 0;
     this.adjustReason = '';
@@ -205,6 +227,7 @@ export class Products implements OnInit {
   /** Shortcut for receiving goods: same adjust dialog, movement type preselected to "in". */
   openReceiveGoodsModal(product: Product) {
     this.openAdjustModal(product);
+    this.receivingGoods = true;
     this.adjustType = 'in';
   }
 

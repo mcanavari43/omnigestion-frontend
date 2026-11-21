@@ -1,7 +1,7 @@
 <div class="products-container">
   <h2>Productos y stock</h2>
   <input type="text" placeholder="Buscar producto..." [(ngModel)]="searchTerm" class="search-box" />
-  <button (click)="openForm()">+Agregar producto</button>
+  <button *ngIf="canEditProducts()" (click)="openForm()">+Agregar producto</button>
 
   <p *ngIf="actionError" style="color: red; font-size: 12px;">{{ actionError }}</p>
 
@@ -31,10 +31,10 @@
         </span>
       </td>
       <td>
-        <button class="btn-receive" (click)="openReceiveGoodsModal(product)">Ingresar mercadería</button>
-        <button class="btn-adjust" (click)="openAdjustModal(product)">Ajustar Stock</button>
-        <button class="btn-edit" (click)="openEditForm(product)">Editar</button>
-        <button class="btn-delete" (click)="openDeleteModal(product)">Eliminar</button>
+        <button *ngIf="canReceiveGoods()" class="btn-receive" (click)="openReceiveGoodsModal(product)">Ingresar mercadería</button>
+        <button *ngIf="canAdjustStock()" class="btn-adjust" (click)="openAdjustModal(product)">Ajustar Stock</button>
+        <button *ngIf="canEditProducts()" class="btn-edit" (click)="openEditForm(product)">Editar</button>
+        <button *ngIf="canEditProducts()" class="btn-delete" (click)="openDeleteModal(product)">Eliminar</button>
       </td>
     </tr>
     </tbody>
@@ -122,14 +122,17 @@
   </div>
   <div class="modal-overlay" *ngIf="stockToAdjust">
     <div class="modal">
-      <h3>Ajustar Stock</h3>
+      <h3>{{ receivingGoods ? 'Ingresar mercadería' : 'Ajustar Stock' }}</h3>
       <p>{{ stockToAdjust?.name }}</p>
 
-      <label>Tipo de movimiento</label>
-      <select [(ngModel)]="adjustType">
-        <option value="in">Ingreso</option>
-        <option value="out">Egreso</option>
-      </select>
+      <!-- Receiving goods is always an income; only the owner chooses other movement types. -->
+      <ng-container *ngIf="!receivingGoods && canAdjustStock()">
+        <label>Tipo de movimiento</label>
+        <select [(ngModel)]="adjustType">
+          <option value="in">Ingreso</option>
+          <option value="out">Egreso</option>
+        </select>
+      </ng-container>
 
       <label>Cantidad</label>
       <input type="number" [(ngModel)]="adjustQuantity" />
@@ -141,7 +144,7 @@
 
       <div class="modal-actions">
         <button (click)="closeAdjustModal()">Cancelar</button>
-        <button (click)="confirmAdjust()">Confirmar ajuste</button>
+        <button (click)="confirmAdjust()">{{ receivingGoods ? 'Confirmar ingreso' : 'Confirmar ajuste' }}</button>
       </div>
     </div>
   </div>
