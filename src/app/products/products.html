@@ -132,6 +132,7 @@
           <option value="in">Ingreso</option>
           <option value="out">Egreso</option>
         </select>
+        <p *ngIf="adjustType === 'out'" style="color: #666; font-size: 12px;">Para registrar una venta, usá Facturación.</p>
       </ng-container>
 
       <label>Cantidad</label>

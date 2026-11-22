@@ -106,4 +106,18 @@ describe('Products', () => {
     const select = el.querySelector<HTMLSelectElement>('.modal select')!;
     expect(Array.from(select.options).map(o => o.textContent)).toEqual(['Ingreso', 'Egreso']);
   });
+
+  it('reminds the owner to use Facturación for sales only when the type is "out"', async () => {
+    const el = renderAs(OWNER);
+    const hint = 'Para registrar una venta, usá Facturación.';
+
+    el.querySelector<HTMLButtonElement>('td button.btn-adjust')!.click();
+    refresh();
+    await fixture.whenStable();
+    expect(el.querySelector('.modal')!.textContent).not.toContain(hint);
+
+    component.adjustType = 'out';
+    refresh();
+    expect(el.querySelector('.modal')!.textContent).toContain(hint);
+  });
 });
