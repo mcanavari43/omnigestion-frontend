@@ -76,10 +76,21 @@
       <label>Fecha</label>
       <input type="date" [(ngModel)]="newExpense.date" />
 
-      <label>Categoría</label>
-      <select [(ngModel)]="newExpense.category">
+      <label for="expense-category">Categoría</label>
+      <select id="expense-category" [(ngModel)]="newExpense.category">
         <option *ngFor="let category of categories" [value]="category">{{ category | titlecase }}</option>
+        <option [value]="customCategoryOption">Otra…</option>
       </select>
+
+      <ng-container *ngIf="newExpense.category === customCategoryOption">
+        <label for="custom-category">Nueva categoría</label>
+        <input id="custom-category" type="text" list="category-suggestions" autocomplete="off"
+               [maxlength]="customCategoryMaxLength"
+               [(ngModel)]="customCategory" (ngModelChange)="onCustomCategoryChange($event)" />
+        <datalist id="category-suggestions">
+          <option *ngFor="let suggestion of categorySuggestions" [value]="suggestion"></option>
+        </datalist>
+      </ng-container>
 
       <label>Foto del comprobante (JPG, PNG o WEBP, hasta 10 MB)</label>
       <input type="file" accept="image/jpeg,image/png,image/webp" (change)="onFileSelected($event)" />

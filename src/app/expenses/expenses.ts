@@ -1,7 +1,18 @@
-import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef, DestroyRef, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { Subject, catchError, map, of, switchMap, timer } from 'rxjs';
 import { ExpenseService, Expense, EXPENSE_CATEGORIES } from '../core/expense';
+
+/** Sentinel value of the "Otra…" option that lets the user type a custom category (RF-25). */
+export const CUSTOM_CATEGORY_OPTION = '__custom__';
+const SUGGEST_MIN_CHARS = 2;
+const SUGGEST_DEBOUNCE_MS = 300;
+/** Max length accepted for a custom category name. */
+export const CUSTOM_CATEGORY_MAX_LENGTH = 50;
+
+const normalizeCategory = (value: string | undefined | null) => (value ?? '').trim().toLowerCase();
 
 @Component({
   selector: 'app-expenses',
@@ -12,7 +23,8 @@ import { ExpenseService, Expense, EXPENSE_CATEGORIES } from '../core/expense';
 export class Expenses implements OnInit {
 
   expenses: Expense[] = [];
-  readonly categories = EXPENSE_CATEGORIES;
+  readonly customCategoryOption = CUSTOM_CATEGORY_OPTION;
+  readonly customCategoryMaxLength = CUSTOM_CATEGORY_MAX_LENGTH;
 
   filterCategory = '';
   filterFromDate = '';
@@ -31,13 +43,54 @@ export class Expenses implements OnInit {
   deleteReason = '';
   formError = '';
 
+  // Free-text category typed when "Otra…" is selected, and the similar existing ones suggested by the backend.
+  customCategory = '';
+  categorySuggestions: string[] = [];
+  private customCategoryInput = new Subject<string>();
+  private destroyRef = inject(DestroyRef);
+
   constructor(
     private expenseService: ExpenseService,
     private cdr: ChangeDetectorRef
   ) { }
 
   ngOnInit() {
+    // Each new query cancels the pending debounce/request of the previous one; short queries clear the list.
+    this.customCategoryInput.pipe(
+      switchMap(query => query.length < SUGGEST_MIN_CHARS
+        ? of([])
+        : timer(SUGGEST_DEBOUNCE_MS).pipe(
+          switchMap(() => this.expenseService.suggestCategories(query)),
+          catchError(() => of([]))
+        )),
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe(suggestions => {
+      this.categorySuggestions = suggestions;
+      this.cdr.detectChanges();
+    });
     this.loadExpenses();
+  }
+
+  /** Predefined categories plus the custom ones present in the loaded data, deduplicated and sorted. */
+  get categories(): string[] {
+    const all = [
+      ...EXPENSE_CATEGORIES,
+      ...this.summary.map(row => row.category),
+      ...this.expenses.map(expense => expense.category),
+      this.filterCategory
+    ].map(normalizeCategory).filter(category => category.length > 0);
+    return [...new Set(all)].sort((a, b) => a.localeCompare(b));
+  }
+
+  onCustomCategoryChange(value: string) {
+    this.customCategoryInput.next(value.trim());
+  }
+
+  /** Clears the custom category and discards any pending suggestion request. */
+  private resetCustomCategory() {
+    this.customCategory = '';
+    this.categorySuggestions = [];
+    this.customCategoryInput.next('');
   }
 
   loadExpenses() {
@@ -76,10 +129,12 @@ export class Expenses implements OnInit {
     this.selectedFile = null;
     this.savedExpenseId = null;
     this.formError = '';
+    this.resetCustomCategory();
   }
 
   closeForm() {
     this.showForm = false;
+    this.resetCustomCategory();
   }
 
   onFileSelected(event: Event) {
@@ -99,7 +154,20 @@ export class Expenses implements OnInit {
       return;
     }
 
-    this.expenseService.create(this.newExpense).subscribe({
+    let category = this.newExpense.category;
+    if (category === CUSTOM_CATEGORY_OPTION) {
+      category = normalizeCategory(this.customCategory);
+      if (!category || category === CUSTOM_CATEGORY_OPTION) {
+        this.formError = 'Ingresá el nombre de la nueva categoría.';
+        return;
+      }
+      if (category.length > CUSTOM_CATEGORY_MAX_LENGTH) {
+        this.formError = `La categoría puede tener hasta ${CUSTOM_CATEGORY_MAX_LENGTH} caracteres.`;
+        return;
+      }
+    }
+
+    this.expenseService.create({ ...this.newExpense, category }).subscribe({
       next: (created) => {
         if (this.selectedFile) {
           this.uploadReceipt(created.id, this.selectedFile);
