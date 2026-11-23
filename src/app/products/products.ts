@@ -1,7 +1,7 @@
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ProductService, Product } from '../core/product';
-import { StockService, Stock } from '../core/stock';
+import { StockService, Stock, StockMovement } from '../core/stock';
 import { FormsModule } from '@angular/forms';
 import { Auth } from '../core/auth';
 
@@ -272,6 +272,31 @@ export class Products implements OnInit {
         this.formError = err.error?.message || 'No se pudo cambiar el stock mínimo.';
       }
     });
+  }
+
+  movementsProduct: Product | null = null;
+  movements: StockMovement[] = [];
+
+  /** Read-only stock movement history of a product, newest first (RF-13). */
+  openMovementsModal(product: Product) {
+    this.movementsProduct = product;
+    this.movements = [];
+    this.formError = '';
+    this.stockService.getMovements(product.id).subscribe({
+      next: (movements) => {
+        this.movements = movements;
+        this.cdr.detectChanges();
+      },
+      error: (err) => {
+        console.error('Error al cargar los movimientos:', err);
+        this.formError = err.error?.message || 'No se pudieron cargar los movimientos.';
+        this.cdr.detectChanges();
+      }
+    });
+  }
+
+  closeMovementsModal() {
+    this.movementsProduct = null;
   }
 
 }

@@ -73,14 +73,14 @@ describe('Products', () => {
   it('gives the owner every product action', () => {
     const el = renderAs(OWNER);
 
-    expect(buttonLabels(el, 'td button')).toEqual(['Ingresar mercadería', 'Ajustar Stock', 'Editar', 'Eliminar']);
+    expect(buttonLabels(el, 'td button')).toEqual(['Ingresar mercadería', 'Ajustar Stock', 'Editar', 'Eliminar', 'Movimientos']);
     expect(buttonLabels(el, '.products-container > button')).toContain('+Agregar producto');
   });
 
-  it('lets a cashier only receive goods', () => {
+  it('lets a cashier only receive goods and view the history', () => {
     const el = renderAs(CASHIER);
 
-    expect(buttonLabels(el, 'td button')).toEqual(['Ingresar mercadería']);
+    expect(buttonLabels(el, 'td button')).toEqual(['Ingresar mercadería', 'Movimientos']);
     expect(buttonLabels(el, '.products-container > button')).not.toContain('+Agregar producto');
   });
 
@@ -161,5 +161,25 @@ describe('Products', () => {
 
     expect(spy).not.toHaveBeenCalled();
     expect(component.formError).toBe('El stock mínimo debe ser un número entero mayor o igual a 0.');
+  });
+
+  it('lists the stock movements of a product in a read-only dialog', async () => {
+    const el = renderAs(CASHIER);
+    vi.spyOn(TestBed.inject(StockService), 'getMovements').mockReturnValue(of([
+      { date: '2026-09-07T10:30:00', type: 'out', quantity: 2, reason: 'Rotura' },
+      { date: '2026-09-01T09:00:00', type: 'in', quantity: 10, reason: 'Compra' },
+    ]));
+
+    el.querySelector<HTMLButtonElement>('td button.btn-movements')!.click();
+    refresh();
+    await fixture.whenStable();
+
+    const rows = Array.from(el.querySelectorAll('.modal tbody tr'))
+      .map(r => Array.from(r.querySelectorAll('td')).map(td => td.textContent!.trim()));
+    expect(rows).toEqual([
+      ['07/09/2026 10:30', 'Egreso', '2', 'Rotura'],
+      ['01/09/2026 09:00', 'Ingreso', '10', 'Compra'],
+    ]);
+    expect(el.querySelector('.modal input')).toBeNull();
   });
 });

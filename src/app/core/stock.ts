@@ -11,6 +11,13 @@ export interface Stock {
   minimumQuantity: number;
 }
 
+export interface StockMovement {
+  date: string;
+  type: 'in' | 'out';
+  quantity: number;
+  reason: string;
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -22,6 +29,10 @@ export class StockService {
 
   getAll(): Observable<Stock[]> {
     return this.http.get<Stock[]>(this.apiUrl);
+  }
+
+  getMovements(productId: number): Observable<StockMovement[]> {
+    return this.http.get<StockMovement[]>(`${this.apiUrl}/${productId}/movements`);
   }
 
   adjustStock(productId: number, type: string, quantity: number, reason: string): Observable<Stock> {

@@ -202,4 +202,11 @@ td button {
   &.btn-adjust { background-color: #2e3192; }
   &.btn-edit { background-color: #f57c00; }
   &.btn-delete { background-color: #d32f2f; }
+  &.btn-history { background-color: #546e7a; }
+}
+
+.modal.modal-wide {
+  width: 560px;
+  max-height: 80vh;
+  overflow-y: auto;
 }

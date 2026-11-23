@@ -35,6 +35,7 @@
         <button *ngIf="canAdjustStock()" class="btn-adjust" (click)="openAdjustModal(product)">Ajustar Stock</button>
         <button *ngIf="canEditProducts()" class="btn-edit" (click)="openEditForm(product)">Editar</button>
         <button *ngIf="canEditProducts()" class="btn-delete" (click)="openDeleteModal(product)">Eliminar</button>
+        <button class="btn-history btn-movements" (click)="openMovementsModal(product)">Movimientos</button>
       </td>
     </tr>
     </tbody>
@@ -156,6 +157,41 @@
           <button class="btn-save-minimum" (click)="saveMinimum()">Guardar mínimo</button>
         </div>
       </ng-container>
+    </div>
+  </div>
+
+  <div class="modal-overlay" *ngIf="movementsProduct">
+    <div class="modal modal-wide">
+      <h3>Movimientos de stock</h3>
+      <p>{{ movementsProduct.name | titlecase }}</p>
+
+      <table>
+        <thead>
+        <tr>
+          <th>Fecha</th>
+          <th>Tipo</th>
+          <th>Cantidad</th>
+          <th>Motivo</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr *ngFor="let movement of movements">
+          <td>{{ movement.date | date: 'dd/MM/yyyy HH:mm' }}</td>
+          <td>{{ movement.type === 'in' ? 'Ingreso' : 'Egreso' }}</td>
+          <td>{{ movement.quantity }}</td>
+          <td>{{ movement.reason }}</td>
+        </tr>
+        <tr *ngIf="movements.length === 0 && !formError">
+          <td colspan="4">Sin movimientos registrados.</td>
+        </tr>
+        </tbody>
+      </table>
+
+      <p *ngIf="formError" style="color: red; font-size: 12px;">{{ formError }}</p>
+
+      <div class="modal-actions">
+        <button (click)="closeMovementsModal()">Cerrar</button>
+      </div>
     </div>
   </div>
 </div>
