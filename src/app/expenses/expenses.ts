@@ -18,6 +18,9 @@ export class Expenses implements OnInit {
   filterFromDate = '';
   filterToDate = '';
 
+  // Totals per category for the selected period (RF-27); the category filter does not apply here.
+  summary: { category: string; total: number }[] = [];
+
   showForm = false;
   newExpense: Partial<Expense> = {};
   selectedFile: File | null = null;
@@ -38,12 +41,26 @@ export class Expenses implements OnInit {
   }
 
   loadExpenses() {
+    this.loadSummary();
     this.expenseService.getAll(this.filterCategory, this.filterFromDate, this.filterToDate).subscribe({
       next: (data) => {
         this.expenses = data;
         this.cdr.detectChanges();
       }
     });
+  }
+
+  loadSummary() {
+    this.expenseService.getSummary(this.filterFromDate, this.filterToDate).subscribe({
+      next: (totals) => {
+        this.summary = Object.entries(totals).map(([category, total]) => ({ category, total }));
+        this.cdr.detectChanges();
+      }
+    });
+  }
+
+  get summaryTotal(): number {
+    return this.summary.reduce((sum, row) => sum + row.total, 0);
   }
 
   clearFilters() {

@@ -37,6 +37,20 @@ describe('Expenses', () => {
     expect(getAll).toHaveBeenCalledWith('nafta', '2026-09-01', '2026-09-30');
   });
 
+  it('shows the totals per category for the selected period', () => {
+    const service = TestBed.inject(ExpenseService);
+    const getSummary = vi.spyOn(service, 'getSummary').mockReturnValue(of({ almuerzo: 1500, nafta: 8000 }));
+    vi.spyOn(service, 'getAll').mockReturnValue(of([]));
+    component.filterFromDate = '2026-09-01';
+    component.filterToDate = '2026-09-30';
+
+    component.loadExpenses();
+
+    expect(getSummary).toHaveBeenCalledWith('2026-09-01', '2026-09-30');
+    expect(component.summary).toEqual([{ category: 'almuerzo', total: 1500 }, { category: 'nafta', total: 8000 }]);
+    expect(component.summaryTotal).toBe(9500);
+  });
+
   it('retries only the receipt upload when it failed after creating the expense', () => {
     const service = TestBed.inject(ExpenseService);
     const create = vi.spyOn(service, 'create').mockReturnValue(of({ id: 7 } as any));

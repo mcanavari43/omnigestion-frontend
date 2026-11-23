@@ -49,8 +49,11 @@ export class ExpenseService {
     return this.http.delete<void>(`${this.apiUrl}/${id}?reason=${encodeURIComponent(reason)}`);
   }
 
-  getSummary(): Observable<{ [category: string]: number }> {
-    return this.http.get<{ [category: string]: number }>(`${this.apiUrl}/summary`);
+  getSummary(fromDate?: string, toDate?: string): Observable<{ [category: string]: number }> {
+    let params = '';
+    if (fromDate) params += `fromDate=${encodeURIComponent(fromDate)}&`;
+    if (toDate) params += `toDate=${encodeURIComponent(toDate)}&`;
+    return this.http.get<{ [category: string]: number }>(`${this.apiUrl}/summary?${params}`);
   }
 
   suggestCategories(query: string): Observable<string[]> {

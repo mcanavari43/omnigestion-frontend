@@ -43,6 +43,29 @@
     </tbody>
   </table>
 
+  <h3>Totales por categoría</h3>
+  <table class="summary">
+    <thead>
+    <tr>
+      <th>Categoría</th>
+      <th>Total</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr *ngFor="let row of summary">
+      <td>{{ row.category }}</td>
+      <td>${{ row.total }}</td>
+    </tr>
+    <tr *ngIf="summary.length === 0">
+      <td colspan="2">No hay gastos en el período.</td>
+    </tr>
+    <tr *ngIf="summary.length > 0">
+      <td><strong>Total</strong></td>
+      <td><strong>${{ summaryTotal }}</strong></td>
+    </tr>
+    </tbody>
+  </table>
+
   <div class="modal-overlay" *ngIf="showForm">
     <div class="modal">
       <h3>Nuevo Gasto</h3>
