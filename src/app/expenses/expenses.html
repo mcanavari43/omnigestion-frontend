@@ -16,7 +16,9 @@
     <tbody>
     <tr *ngFor="let expense of expenses">
       <td>
-        <img *ngIf="expense.receiptImage" [src]="'/uploads/expenses/' + expense.receiptImage" width="32" />
+        <a *ngIf="expense.receiptImage" [href]="'/uploads/expenses/' + expense.receiptImage" target="_blank" rel="noopener">
+          <img [src]="'/uploads/expenses/' + expense.receiptImage" width="32" alt="Comprobante" />
+        </a>
       </td>
       <td>{{ expense.category }}</td>
       <td>${{ expense.amount }}</td>
@@ -41,7 +43,11 @@
       <label>Categoría</label>
       <input type="text" [(ngModel)]="newExpense.category" />
 
+      <label>Foto del comprobante (JPG, PNG o WEBP, hasta 10 MB)</label>
+      <input type="file" accept="image/jpeg,image/png,image/webp" (change)="onFileSelected($event)" />
+
       <p *ngIf="formError" style="color: red; font-size: 12px;">{{ formError }}</p>
+      <p *ngIf="savedExpenseId" style="color: #666; font-size: 12px;">El gasto ya quedó registrado. Elegí otra imagen y guardá para reintentar, o cancelá.</p>
       <div class="modal-actions">
         <button (click)="closeForm()">Cancelar</button>
         <button (click)="saveExpense()">Guardar</button>

@@ -36,6 +36,12 @@ export class ExpenseService {
     return this.http.put<Expense>(`${this.apiUrl}/${id}`, expense);
   }
 
+  uploadReceipt(id: number, file: File): Observable<Expense> {
+    const formData = new FormData();
+    formData.append('file', file);
+    return this.http.post<Expense>(`${this.apiUrl}/${id}/receipt`, formData);
+  }
+
   delete(id: number, reason: string): Observable<void> {
     return this.http.delete<void>(`${this.apiUrl}/${id}?reason=${encodeURIComponent(reason)}`);
   }

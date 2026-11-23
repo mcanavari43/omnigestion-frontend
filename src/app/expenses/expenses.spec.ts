@@ -4,6 +4,8 @@ import { provideHttpClient } from '@angular/common/http';
 import { provideRouter } from '@angular/router';
 
 import { Expenses } from './expenses';
+import { ExpenseService } from '../core/expense';
+import { of, throwError } from 'rxjs';
 
 describe('Expenses', () => {
   let component: Expenses;
@@ -22,5 +24,28 @@ describe('Expenses', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('retries only the receipt upload when it failed after creating the expense', () => {
+    const service = TestBed.inject(ExpenseService);
+    const create = vi.spyOn(service, 'create').mockReturnValue(of({ id: 7 } as any));
+    const upload = vi.spyOn(service, 'uploadReceipt')
+      .mockReturnValueOnce(throwError(() => ({ error: { message: 'Formato de imagen no permitido' } })))
+      .mockReturnValueOnce(of({ id: 7 } as any));
+    vi.spyOn(service, 'getAll').mockReturnValue(of([]));
+    component.openForm();
+    component.selectedFile = new File(['x'], 'ticket.gif', { type: 'image/gif' });
+
+    component.saveExpense();
+    expect(component.formError).toBe('Formato de imagen no permitido');
+    expect(component.showForm).toBe(true);
+
+    component.selectedFile = new File(['x'], 'ticket.jpg', { type: 'image/jpeg' });
+    component.saveExpense();
+
+    expect(create).toHaveBeenCalledTimes(1);
+    expect(upload).toHaveBeenCalledTimes(2);
+    expect(upload).toHaveBeenLastCalledWith(7, component.selectedFile);
+    expect(component.showForm).toBe(false);
   });
 });

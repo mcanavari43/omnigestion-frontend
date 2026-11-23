@@ -15,6 +15,9 @@ export class Expenses implements OnInit {
 
   showForm = false;
   newExpense: Partial<Expense> = {};
+  selectedFile: File | null = null;
+  // Set when the expense was created but its receipt upload failed, so a retry does not create it again.
+  savedExpenseId: number | null = null;
 
   expenseToDelete: Expense | null = null;
   deleteReason = '';
@@ -41,22 +44,60 @@ export class Expenses implements OnInit {
   openForm() {
     this.showForm = true;
     this.newExpense = {};
+    this.selectedFile = null;
+    this.savedExpenseId = null;
+    this.formError = '';
   }
 
   closeForm() {
     this.showForm = false;
   }
 
+  onFileSelected(event: Event) {
+    const input = event.target as HTMLInputElement;
+    this.selectedFile = input.files?.[0] ?? null;
+  }
+
   saveExpense() {
     this.formError = '';
+    // The expense already exists and only its receipt failed: retry the upload only.
+    if (this.savedExpenseId) {
+      if (this.selectedFile) {
+        this.uploadReceipt(this.savedExpenseId, this.selectedFile);
+      } else {
+        this.closeForm();
+      }
+      return;
+    }
+
     this.expenseService.create(this.newExpense).subscribe({
+      next: (created) => {
+        if (this.selectedFile) {
+          this.uploadReceipt(created.id, this.selectedFile);
+        } else {
+          this.closeForm();
+          this.loadExpenses();
+        }
+      },
+      error: (err) => {
+        console.error('Error al crear gasto:', err);
+        this.formError = err.error?.message || 'No se pudo registrar el gasto.';
+      }
+    });
+  }
+
+  private uploadReceipt(expenseId: number, file: File) {
+    this.expenseService.uploadReceipt(expenseId, file).subscribe({
       next: () => {
         this.closeForm();
         this.loadExpenses();
       },
       error: (err) => {
-        console.error('Error al crear gasto:', err);
-        this.formError = err.error?.message || 'No se pudo registrar el gasto.';
+        console.error('Error al subir el comprobante:', err);
+        this.savedExpenseId = expenseId;
+        this.formError = err.error?.message || 'No se pudo subir el comprobante.';
+        this.cdr.detectChanges();
+        this.loadExpenses();
       }
     });
   }
