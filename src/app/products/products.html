@@ -147,6 +147,15 @@
         <button (click)="closeAdjustModal()">Cancelar</button>
         <button (click)="confirmAdjust()">{{ receivingGoods ? 'Confirmar ingreso' : 'Confirmar ajuste' }}</button>
       </div>
+
+      <!-- Only the owner configures the minimum stock (RF-12); it is saved independently of the movement. -->
+      <ng-container *ngIf="!receivingGoods && canAdjustStock()">
+        <label>Stock mínimo</label>
+        <input type="number" min="0" step="1" class="minimum-input" [(ngModel)]="minimumQuantity" />
+        <div class="modal-actions">
+          <button class="btn-save-minimum" (click)="saveMinimum()">Guardar mínimo</button>
+        </div>
+      </ng-container>
     </div>
   </div>
 </div>

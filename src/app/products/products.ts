@@ -214,6 +214,7 @@ export class Products implements OnInit {
   adjustType = 'in';
   adjustQuantity = 0;
   adjustReason = '';
+  minimumQuantity: number | null = 0;
 
   openAdjustModal(product: Product) {
     this.stockToAdjust = product;
@@ -221,6 +222,7 @@ export class Products implements OnInit {
     this.adjustType = 'in';
     this.adjustQuantity = 0;
     this.adjustReason = '';
+    this.minimumQuantity = this.getStockFor(product.id)?.minimumQuantity ?? 0;
     this.formError = '';
   }
 
@@ -246,6 +248,28 @@ export class Products implements OnInit {
       error: (err) => {
         console.error('Error al ajustar stock:', err);
         this.formError = err.error?.message || 'No se pudo ajustar el stock.';
+      }
+    });
+  }
+
+  /** Owner-only: sets the minimum stock that drives the low-stock indicator (RF-12). */
+  saveMinimum() {
+    if (!this.stockToAdjust) return;
+    const minimum = this.minimumQuantity;
+    if (minimum === null || !Number.isInteger(minimum) || minimum < 0) {
+      this.formError = 'El stock mínimo debe ser un número entero mayor o igual a 0.';
+      return;
+    }
+
+    this.formError = '';
+    this.stockService.setMinimumQuantity(this.stockToAdjust.id, minimum).subscribe({
+      next: () => {
+        this.closeAdjustModal();
+        this.loadData();
+      },
+      error: (err) => {
+        console.error('Error al cambiar el stock mínimo:', err);
+        this.formError = err.error?.message || 'No se pudo cambiar el stock mínimo.';
       }
     });
   }

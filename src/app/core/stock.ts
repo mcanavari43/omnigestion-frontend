@@ -28,4 +28,8 @@ export class StockService {
     return this.http.post<Stock>(`${this.apiUrl}/${productId}/movements?type=${type}&quantity=${quantity}&reason=${encodeURIComponent(reason)}`, {});
   }
 
+  setMinimumQuantity(productId: number, minimumQuantity: number): Observable<Stock> {
+    return this.http.put<Stock>(`${this.apiUrl}/${productId}/minimum?minimumQuantity=${minimumQuantity}`, {});
+  }
+
 }

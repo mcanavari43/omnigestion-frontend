@@ -5,6 +5,8 @@ import { provideRouter } from '@angular/router';
 
 import { Products } from './products';
 import { Auth } from '../core/auth';
+import { StockService } from '../core/stock';
+import { of } from 'rxjs';
 
 const OWNER = { id: 1, name: 'Juan', username: 'juan', role: 'owner', active: true };
 const CASHIER = {
@@ -119,5 +121,45 @@ describe('Products', () => {
     component.adjustType = 'out';
     refresh();
     expect(el.querySelector('.modal')!.textContent).toContain(hint);
+  });
+
+  it('shows the owner the minimum stock prefilled, but not in "Ingresar mercadería"', async () => {
+    const el = renderAs(OWNER);
+    component.stockMap.set(3, { id: 1, productId: 3, productName: 'tornillo', currentQuantity: 8, minimumQuantity: 5 });
+
+    el.querySelector<HTMLButtonElement>('td button.btn-adjust')!.click();
+    refresh();
+    await fixture.whenStable();
+    expect(el.querySelector('.modal .minimum-input')).not.toBeNull();
+    expect(component.minimumQuantity).toBe(5);
+
+    component.openReceiveGoodsModal(component.products[0]);
+    refresh();
+    expect(el.querySelector('.modal .minimum-input')).toBeNull();
+  });
+
+  it('saves a valid minimum through the stock service', () => {
+    renderAs(OWNER);
+    const spy = vi.spyOn(TestBed.inject(StockService), 'setMinimumQuantity').mockReturnValue(of({} as any));
+    component.openAdjustModal(component.products[0]);
+
+    component.minimumQuantity = 7;
+    component.saveMinimum();
+
+    expect(spy).toHaveBeenCalledWith(3, 7);
+  });
+
+  it('rejects an empty, negative or non-integer minimum without calling the service', () => {
+    renderAs(OWNER);
+    const spy = vi.spyOn(TestBed.inject(StockService), 'setMinimumQuantity');
+    component.openAdjustModal(component.products[0]);
+
+    for (const value of [null, -1, 2.5]) {
+      component.minimumQuantity = value;
+      component.saveMinimum();
+    }
+
+    expect(spy).not.toHaveBeenCalled();
+    expect(component.formError).toBe('El stock mínimo debe ser un número entero mayor o igual a 0.');
   });
 });
