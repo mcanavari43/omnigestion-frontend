@@ -1,7 +1,7 @@
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { ExpenseService, Expense } from '../core/expense';
+import { ExpenseService, Expense, EXPENSE_CATEGORIES } from '../core/expense';
 
 @Component({
   selector: 'app-expenses',
@@ -12,6 +12,11 @@ import { ExpenseService, Expense } from '../core/expense';
 export class Expenses implements OnInit {
 
   expenses: Expense[] = [];
+  readonly categories = EXPENSE_CATEGORIES;
+
+  filterCategory = '';
+  filterFromDate = '';
+  filterToDate = '';
 
   showForm = false;
   newExpense: Partial<Expense> = {};
@@ -33,12 +38,19 @@ export class Expenses implements OnInit {
   }
 
   loadExpenses() {
-    this.expenseService.getAll().subscribe({
+    this.expenseService.getAll(this.filterCategory, this.filterFromDate, this.filterToDate).subscribe({
       next: (data) => {
         this.expenses = data;
         this.cdr.detectChanges();
       }
     });
+  }
+
+  clearFilters() {
+    this.filterCategory = '';
+    this.filterFromDate = '';
+    this.filterToDate = '';
+    this.loadExpenses();
   }
 
   openForm() {

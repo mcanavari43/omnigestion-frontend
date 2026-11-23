@@ -3,6 +3,9 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { API_URL } from './api';
 
+/** Predefined expense categories (RF-24). */
+export const EXPENSE_CATEGORIES = ['nafta', 'insumos', 'almuerzo', 'servicios', 'otros'];
+
 export interface Expense {
   id: number;
   receiptImage: string;
@@ -23,8 +26,8 @@ export class ExpenseService {
   getAll(category?: string, fromDate?: string, toDate?: string): Observable<Expense[]> {
     let params = '';
     if (category) params += `category=${encodeURIComponent(category)}&`;
-    if (fromDate) params += `fromDate=${fromDate}&`;
-    if (toDate) params += `toDate=${toDate}&`;
+    if (fromDate) params += `fromDate=${encodeURIComponent(fromDate)}&`;
+    if (toDate) params += `toDate=${encodeURIComponent(toDate)}&`;
     return this.http.get<Expense[]>(`${this.apiUrl}?${params}`);
   }
 

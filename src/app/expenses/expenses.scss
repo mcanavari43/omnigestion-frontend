@@ -15,6 +15,31 @@
   }
 }
 
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+  margin-bottom: 16px;
+  font-size: 12px;
+
+  label {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  button {
+    padding: 8px 16px;
+    background-color: #2e3192;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    font-size: 12px;
+    cursor: pointer;
+  }
+}
+
 table {
   width: 100%;
   border-collapse: collapse;
@@ -91,7 +116,8 @@ td button {
     text-transform: uppercase;
   }
 
-  input {
+  input,
+  select {
     width: 100%;
     padding: 10px;
     border: none;

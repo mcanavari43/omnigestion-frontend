@@ -26,6 +26,17 @@ describe('Expenses', () => {
     expect(component).toBeTruthy();
   });
 
+  it('loads the expenses with the selected category and date range', () => {
+    const getAll = vi.spyOn(TestBed.inject(ExpenseService), 'getAll').mockReturnValue(of([]));
+    component.filterCategory = 'nafta';
+    component.filterFromDate = '2026-09-01';
+    component.filterToDate = '2026-09-30';
+
+    component.loadExpenses();
+
+    expect(getAll).toHaveBeenCalledWith('nafta', '2026-09-01', '2026-09-30');
+  });
+
   it('retries only the receipt upload when it failed after creating the expense', () => {
     const service = TestBed.inject(ExpenseService);
     const create = vi.spyOn(service, 'create').mockReturnValue(of({ id: 7 } as any));

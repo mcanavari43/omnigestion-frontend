@@ -3,6 +3,19 @@
 
   <button (click)="openForm()">+Nuevo gasto</button>
 
+  <div class="filters">
+    <label>Categoría
+      <select [(ngModel)]="filterCategory">
+        <option value="">Todas</option>
+        <option *ngFor="let category of categories" [value]="category">{{ category | titlecase }}</option>
+      </select>
+    </label>
+    <label>Desde <input type="date" [(ngModel)]="filterFromDate" /></label>
+    <label>Hasta <input type="date" [(ngModel)]="filterToDate" /></label>
+    <button (click)="loadExpenses()">Filtrar</button>
+    <button (click)="clearFilters()">Limpiar</button>
+  </div>
+
   <table>
     <thead>
     <tr>
@@ -41,7 +54,9 @@
       <input type="date" [(ngModel)]="newExpense.date" />
 
       <label>Categoría</label>
-      <input type="text" [(ngModel)]="newExpense.category" />
+      <select [(ngModel)]="newExpense.category">
+        <option *ngFor="let category of categories" [value]="category">{{ category | titlecase }}</option>
+      </select>
 
       <label>Foto del comprobante (JPG, PNG o WEBP, hasta 10 MB)</label>
       <input type="file" accept="image/jpeg,image/png,image/webp" (change)="onFileSelected($event)" />
