@@ -1,28 +1,94 @@
+// Same look as the cash register screen (container, card, form controls).
 .business-config-container {
-  max-width: 480px;
-  padding: 16px;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 24px;
+  color: #222;
+
+  h2 {
+    margin: 0 0 16px;
+  }
+}
+
+.card {
+  background: white;
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  padding: 20px;
+  margin-bottom: 20px;
+  max-width: 520px;
+
+  h3 {
+    margin: 0 0 8px;
+    font-size: 16px;
+  }
+
+  .meta {
+    margin: 0 0 12px;
+    font-size: 13px;
+    color: #555;
+  }
 }
 
 form {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 6px;
 }
 
 label {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
+  margin-top: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #333;
 }
 
-.hint {
-  color: #555;
+input {
+  min-height: 40px;
+  padding: 8px 10px;
+  border: 1px solid #767676;
+  border-radius: 6px;
+  font-size: 14px;
+  box-sizing: border-box;
+  font-family: inherit;
+}
+
+button {
+  align-self: flex-start;
+  min-height: 44px;
+  margin-top: 10px;
+  padding: 10px 16px;
+  background-color: #2e3192;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:disabled {
+    background-color: #767676;
+    cursor: not-allowed;
+  }
+}
+
+input:focus-visible,
+button:focus-visible {
+  outline: 3px solid #f59e0b;
+  outline-offset: 2px;
+}
+
+.error,
+.success {
+  margin: 4px 0 0;
+  font-size: 13px;
+  font-weight: 600;
 }
 
 .error {
-  color: #b00020;
+  color: #b71c1c;
 }
 
 .success {
-  color: #1b7f3b;
+  color: #1b5e20;
 }
