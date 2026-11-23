@@ -24,9 +24,9 @@ describe('Navbar', () => {
   });
 
   // The navbar only renders once someone is logged in, so set the user before creating it.
-  function loginAs(permissions: string[]) {
+  function loginAs(permissions: string[], role = 'employee') {
     fixture.destroy(); // drop the navbar rendered before login
-    auth.currentUser = { id: 1, name: 'Ana', username: 'ana', role: 'employee', active: true, permissions };
+    auth.currentUser = { id: 1, name: 'Ana', username: 'ana', role, active: true, permissions };
     fixture = TestBed.createComponent(Navbar);
     fixture.detectChanges();
   }
@@ -64,5 +64,19 @@ describe('Navbar', () => {
     loginAs(['sale.create']);
 
     expect(labels()).toEqual(['Facturación', 'Productos y stock', 'Pedidos pendientes', 'Caja', 'Ventas del día']);
+  });
+
+  it('shows the Datos del negocio tab to the owner', () => {
+    loginAs([], 'owner');
+    const link = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('a'))
+      .find(a => a.querySelector('.label')?.textContent === 'Datos del negocio');
+
+    expect(link?.getAttribute('href')).toBe('/business-config');
+  });
+
+  it('hides the Datos del negocio tab from a non-owner', () => {
+    loginAs(['sale.create', 'product.view']);
+
+    expect(labels()).not.toContain('Datos del negocio');
   });
 });

@@ -24,6 +24,9 @@
     <a *ngIf="auth.isOwner()" routerLink="/users" routerLinkActive="active" ariaCurrentWhenActive="page">
       <span class="icon" aria-hidden="true">👥</span><span class="label">Usuarios</span>
     </a>
+    <a *ngIf="auth.isOwner()" routerLink="/business-config" routerLinkActive="active" ariaCurrentWhenActive="page">
+      <span class="icon" aria-hidden="true">🏪</span><span class="label">Datos del negocio</span>
+    </a>
   </div>
 
   <div class="nav-user">

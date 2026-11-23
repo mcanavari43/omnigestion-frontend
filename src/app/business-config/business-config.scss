@@ -1,0 +1,28 @@
+.business-config-container {
+  max-width: 480px;
+  padding: 16px;
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.hint {
+  color: #555;
+}
+
+.error {
+  color: #b00020;
+}
+
+.success {
+  color: #1b7f3b;
+}

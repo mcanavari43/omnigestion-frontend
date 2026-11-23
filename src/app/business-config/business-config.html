@@ -1,0 +1,23 @@
+<div class="business-config-container">
+  <h2>Datos del negocio</h2>
+  <p class="hint">Estos datos se muestran en los tickets.</p>
+
+  <p *ngIf="loading">Cargando...</p>
+
+  <form *ngIf="!loading" (ngSubmit)="save()" #configForm="ngForm">
+    <label>Nombre del negocio
+      <input name="businessName" [(ngModel)]="form.businessName" required maxlength="255" />
+    </label>
+    <label>Dirección
+      <input name="address" [(ngModel)]="form.address" maxlength="255" />
+    </label>
+    <label>Teléfono
+      <input name="phone" type="tel" [(ngModel)]="form.phone" maxlength="255" />
+    </label>
+
+    <button type="submit" [disabled]="saving">{{ saving ? 'Guardando...' : 'Guardar' }}</button>
+  </form>
+
+  <p *ngIf="errorMessage" class="error" role="alert">{{ errorMessage }}</p>
+  <p *ngIf="successMessage" class="success" role="status">{{ successMessage }}</p>
+</div>

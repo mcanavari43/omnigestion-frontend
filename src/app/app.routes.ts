@@ -17,6 +17,7 @@ export const routes: Routes = [
   { path: 'pending-orders', component: PendingOrders, canActivate: [authGuard] },
   { path: 'expenses', component: Expenses, canActivate: [authGuard, ownerGuard] },
   { path: 'users', component: Users, canActivate: [authGuard, ownerGuard] },
+  { path: 'business-config', loadComponent: () => import('./business-config/business-config').then(m => m.BusinessConfigPage), canActivate: [authGuard, ownerGuard] },
   { path: 'ticket/:id', component: Ticket, canActivate: [authGuard] },
   { path: 'sales-history', component: SalesHistory, canActivate: [authGuard] },
   { path: 'cash', loadComponent: () => import('./cash-register/cash-register').then(m => m.CashRegister), canActivate: [authGuard] },
