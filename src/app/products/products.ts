@@ -1,6 +1,6 @@
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ProductService, Product } from '../core/product';
+import { ProductService, Product, PriceChange } from '../core/product';
 import { StockService, Stock, StockMovement } from '../core/stock';
 import { FormsModule } from '@angular/forms';
 import { Auth } from '../core/auth';
@@ -297,6 +297,31 @@ export class Products implements OnInit {
 
   closeMovementsModal() {
     this.movementsProduct = null;
+  }
+
+  priceHistoryProduct: Product | null = null;
+  priceHistory: PriceChange[] = [];
+
+  /** Read-only price history of a product, newest first (RF-06). */
+  openPriceHistoryModal(product: Product) {
+    this.priceHistoryProduct = product;
+    this.priceHistory = [];
+    this.formError = '';
+    this.productService.getPriceHistory(product.id).subscribe({
+      next: (history) => {
+        this.priceHistory = history;
+        this.cdr.detectChanges();
+      },
+      error: (err) => {
+        console.error('Error al cargar el historial de precios:', err);
+        this.formError = err.error?.message || 'No se pudo cargar el historial de precios.';
+        this.cdr.detectChanges();
+      }
+    });
+  }
+
+  closePriceHistoryModal() {
+    this.priceHistoryProduct = null;
   }
 
 }

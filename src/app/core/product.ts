@@ -14,6 +14,13 @@ export interface Product {
   active: boolean;
 }
 
+export interface PriceChange {
+  type: 'sale_price' | 'cost_price';
+  previousValue: number;
+  newValue: number;
+  date: string;
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -40,6 +47,11 @@ export class ProductService {
     const formData = new FormData();
     formData.append('file', file);
     return this.http.post<Product>(`${this.apiUrl}/${id}/image`, formData);
+  }
+
+  /** Cost price entries are only returned to users with product.edit. */
+  getPriceHistory(id: number): Observable<PriceChange[]> {
+    return this.http.get<PriceChange[]>(`${this.apiUrl}/${id}/price-history`);
   }
 
   delete(id: number, reason: string): Observable<void> {

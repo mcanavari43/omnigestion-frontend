@@ -36,6 +36,7 @@
         <button *ngIf="canEditProducts()" class="btn-edit" (click)="openEditForm(product)">Editar</button>
         <button *ngIf="canEditProducts()" class="btn-delete" (click)="openDeleteModal(product)">Eliminar</button>
         <button class="btn-history btn-movements" (click)="openMovementsModal(product)">Movimientos</button>
+        <button class="btn-history btn-price-history" (click)="openPriceHistoryModal(product)">Historial de precios</button>
       </td>
     </tr>
     </tbody>
@@ -191,6 +192,41 @@
 
       <div class="modal-actions">
         <button (click)="closeMovementsModal()">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" *ngIf="priceHistoryProduct">
+    <div class="modal modal-wide">
+      <h3>Historial de precios</h3>
+      <p>{{ priceHistoryProduct.name | titlecase }}</p>
+
+      <table>
+        <thead>
+        <tr>
+          <th>Fecha</th>
+          <th>Precio</th>
+          <th>Anterior</th>
+          <th>Nuevo</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr *ngFor="let change of priceHistory">
+          <td>{{ change.date | date: 'dd/MM/yyyy HH:mm' }}</td>
+          <td>{{ change.type === 'sale_price' ? 'Venta' : 'Costo' }}</td>
+          <td>${{ change.previousValue }}</td>
+          <td>${{ change.newValue }}</td>
+        </tr>
+        <tr *ngIf="priceHistory.length === 0 && !formError">
+          <td colspan="4">Sin cambios de precio registrados.</td>
+        </tr>
+        </tbody>
+      </table>
+
+      <p *ngIf="formError" style="color: red; font-size: 12px;">{{ formError }}</p>
+
+      <div class="modal-actions">
+        <button (click)="closePriceHistoryModal()">Cerrar</button>
       </div>
     </div>
   </div>

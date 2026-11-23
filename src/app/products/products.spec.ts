@@ -6,6 +6,7 @@ import { provideRouter } from '@angular/router';
 import { Products } from './products';
 import { Auth } from '../core/auth';
 import { StockService } from '../core/stock';
+import { ProductService } from '../core/product';
 import { of } from 'rxjs';
 
 const OWNER = { id: 1, name: 'Juan', username: 'juan', role: 'owner', active: true };
@@ -73,14 +74,14 @@ describe('Products', () => {
   it('gives the owner every product action', () => {
     const el = renderAs(OWNER);
 
-    expect(buttonLabels(el, 'td button')).toEqual(['Ingresar mercadería', 'Ajustar Stock', 'Editar', 'Eliminar', 'Movimientos']);
+    expect(buttonLabels(el, 'td button')).toEqual(['Ingresar mercadería', 'Ajustar Stock', 'Editar', 'Eliminar', 'Movimientos', 'Historial de precios']);
     expect(buttonLabels(el, '.products-container > button')).toContain('+Agregar producto');
   });
 
   it('lets a cashier only receive goods and view the history', () => {
     const el = renderAs(CASHIER);
 
-    expect(buttonLabels(el, 'td button')).toEqual(['Ingresar mercadería', 'Movimientos']);
+    expect(buttonLabels(el, 'td button')).toEqual(['Ingresar mercadería', 'Movimientos', 'Historial de precios']);
     expect(buttonLabels(el, '.products-container > button')).not.toContain('+Agregar producto');
   });
 
@@ -181,5 +182,24 @@ describe('Products', () => {
       ['01/09/2026 09:00', 'Ingreso', '10', 'Compra'],
     ]);
     expect(el.querySelector('.modal input')).toBeNull();
+  });
+
+  it('lists the price changes of a product in a read-only dialog', async () => {
+    const el = renderAs(OWNER);
+    vi.spyOn(TestBed.inject(ProductService), 'getPriceHistory').mockReturnValue(of([
+      { type: 'cost_price', previousValue: 60, newValue: 70, date: '2026-09-07T10:30:00' },
+      { type: 'sale_price', previousValue: 100, newValue: 120, date: '2026-09-01T09:00:00' },
+    ]));
+
+    el.querySelector<HTMLButtonElement>('td button.btn-price-history')!.click();
+    refresh();
+    await fixture.whenStable();
+
+    const rows = Array.from(el.querySelectorAll('.modal tbody tr'))
+      .map(r => Array.from(r.querySelectorAll('td')).map(td => td.textContent!.trim()));
+    expect(rows).toEqual([
+      ['07/09/2026 10:30', 'Costo', '$60', '$70'],
+      ['01/09/2026 09:00', 'Venta', '$100', '$120'],
+    ]);
   });
 });
